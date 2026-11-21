@@ -5,10 +5,10 @@ A personal web app that plans a Monday-to-Sunday of outfits from photos of your 
 It's built for one person and a phone first, and also works on a laptop.
 
 <p>
-  <img src="docs/screenshots/week.png" width="190" alt="This week: each day with its kind of day and a strip of outfit photos">
-  <img src="docs/screenshots/day.png" width="190" alt="A day's outfit, with why it suits you and a button for hand control">
-  <img src="docs/screenshots/wardrobe.png" width="190" alt="The wardrobe: photos of every piece, filtered by type">
-  <img src="docs/screenshots/style.png" width="190" alt="Your style: favourite colours and pairings for each kind of day">
+  <img src="docs/screenshots/week.webp" width="190" alt="This week: each day with its kind of day and a strip of outfit photos">
+  <img src="docs/screenshots/day.webp" width="190" alt="A day's outfit, with why it suits you and a button for hand control">
+  <img src="docs/screenshots/wardrobe.webp" width="190" alt="The wardrobe: photos of every piece, filtered by type">
+  <img src="docs/screenshots/style.webp" width="190" alt="Your style: favourite colours and pairings for each kind of day">
 </p>
 
 <sub>Screenshots use invented demo clothes.</sub>
@@ -30,7 +30,7 @@ It's built for one person and a phone first, and also works on a laptop.
 - **Matching sets:** match a top with its own trousers, such as a native top and its trousers. The planner always puts them together and never mixes either half with anything else.
 - **Hand control:** turn on the front camera and show your open palm. Swipe left or right to change day, up for another outfit, down to go back, and hold a thumbs up to mark today worn. The camera picture is read on the phone and never saved or sent. Finger swipes on the screen work too.
 
-<img src="docs/screenshots/matching.png" width="190" alt="A piece's page, with its matching piece chosen">
+<img src="docs/screenshots/matching.webp" width="190" alt="A piece's page, with its matching piece chosen">
 
 ## Privacy
 
