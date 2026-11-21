@@ -1,39 +1,36 @@
-/* Receipt and ticket: printed lines on natural paper, a fine serif for the big words.
-   Every colour lives here, so the look can be swapped by changing these tokens alone.
-   Dark mode follows the phone. */
+/* Receipt ticket: every screen is printed on a torn thermal receipt lying on a grey table.
+   Monochrome throughout; the only colour is your clothes. Dark mode darkens the table,
+   and the receipt stays paper. Every colour lives here, so the look can be swapped. */
 :root {
-  /* The table the receipts lie on, and the receipts themselves. */
-  --page: #ece6da;
-  --paper: #faf7f1;
-  /* Behind clothing photos, so pale pieces still show. */
-  --photo-ground: #e6e0d4;
-  --ink: #2b2824;
-  --ink-soft: #6b645b;
-  /* Dotted leaders and dashed tear lines. */
-  --rule: #8a847a;
-  --rule-soft: rgb(43 40 36 / 14%);
-  /* The one accent: today, what's active, and anything that needs a look. */
-  --clay: #9c5a3c;
-  --danger: #a23b2a;
+  /* The table under the receipt: a shade darker than the paper, so the torn edges show. */
+  --stage: #c4c4c1;
+  --on-stage: #1f1f1f;
+  --on-stage-soft: #4a4a48;
+  /* Thermal paper and its print. */
+  --paper: #ecebe8;
+  --paper-shade: #e3e3e3;
+  --photo-ground: #dcdcd9;
+  --ink: #1f1f1f;
+  --ink-soft: #4f4f4c;
+  --rule: rgb(31 31 31 / 50%);
+  --rule-soft: rgb(31 31 31 / 18%);
+  --danger: #1f1f1f;
 
-  --serif: "Instrument Serif", Georgia, "Times New Roman", serif;
-  --mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  --gutter: 16px;
+  --mono: "DM Mono", "Lucida Console", Consolas, "Courier New", monospace;
+  /* Faint paper grain, drawn in the browser rather than loaded from anywhere. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .14 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* A ragged torn edge at the top and bottom of the paper. */
+  --torn: polygon(0% 4.1px, 2.08% 5px, 4.17% 8.3px, 6.25% 4.2px, 8.33% 4.6px, 10.42% 5.3px, 12.5% 1.7px, 14.58% 4.6px, 16.67% 5.7px, 18.75% 7.1px, 20.83% 0.8px, 22.92% 2.7px, 25% 0.8px, 27.08% 7.3px, 29.17% 6.2px, 31.25% 0.4px, 33.33% 8.8px, 35.42% 8.7px, 37.5% 5.9px, 39.58% 5.5px, 41.67% 1.4px, 43.75% 0.1px, 45.83% 4.8px, 47.92% 0.5px, 50% 1.7px, 52.08% 2.2px, 54.17% 0.3px, 56.25% 4.2px, 58.33% 4px, 60.42% 7.6px, 62.5% 4.7px, 64.58% 5.8px, 66.67% 4.5px, 68.75% 6px, 70.83% 4.1px, 72.92% 2.5px, 75% 9px, 77.08% 9px, 79.17% 7.6px, 81.25% 6.4px, 83.33% 2.8px, 85.42% 2.1px, 87.5% 2.6px, 89.58% 0.6px, 91.67% 6.9px, 93.75% 3.6px, 95.83% 7.6px, 97.92% 3.5px, 100% 8.6px, 100% calc(100% - 7.6px), 97.92% 100%, 95.83% calc(100% - 1.9px), 93.75% calc(100% - 8.2px), 91.67% calc(100% - 4.2px), 89.58% calc(100% - 8.8px), 87.5% calc(100% - 3.6px), 85.42% calc(100% - 0.7px), 83.33% calc(100% - 5.7px), 81.25% calc(100% - 7px), 79.17% calc(100% - 2.4px), 77.08% calc(100% - 0.8px), 75% calc(100% - 3px), 72.92% calc(100% - 8.7px), 70.83% calc(100% - 6.8px), 68.75% calc(100% - 1.1px), 66.67% calc(100% - 2.2px), 64.58% calc(100% - 0.9px), 62.5% calc(100% - 0.5px), 60.42% calc(100% - 7.2px), 58.33% calc(100% - 1.6px), 56.25% calc(100% - 5px), 54.17% calc(100% - 4px), 52.08% calc(100% - 1.7px), 50% calc(100% - 6.6px), 47.92% calc(100% - 1.2px), 45.83% calc(100% - 5.8px), 43.75% calc(100% - 1px), 41.67% calc(100% - 3.8px), 39.58% calc(100% - 1.9px), 37.5% calc(100% - 2.4px), 35.42% calc(100% - 8.7px), 33.33% calc(100% - 7.2px), 31.25% calc(100% - 2.7px), 29.17% calc(100% - 8px), 27.08% calc(100% - 1.9px), 25% calc(100% - 3.5px), 22.92% calc(100% - 7.7px), 20.83% calc(100% - 5.8px), 18.75% calc(100% - 0.9px), 16.67% calc(100% - 8.9px), 14.58% calc(100% - 1.9px), 12.5% calc(100% - 2.3px), 10.42% calc(100% - 7px), 8.33% calc(100% - 3px), 6.25% calc(100% - 2.7px), 4.17% calc(100% - 0.7px), 2.08% calc(100% - 0.8px), 0% calc(100% - 5.2px));
+  --gutter: 12px;
 
   color-scheme: light dark;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --page: #1a1816;
-    --paper: #24211e;
-    --photo-ground: #2e2a26;
-    --ink: #ece6da;
-    --ink-soft: #a69e92;
-    --rule: #7d766c;
-    --rule-soft: rgb(236 230 218 / 14%);
-    --clay: #d99a74;
-    --danger: #ef8f7b;
+    --stage: #1d1d1d;
+    --on-stage: #ecebe8;
+    --on-stage-soft: #a9a9a6;
   }
 }
 
@@ -47,11 +44,11 @@ html {
 
 body {
   margin: 0;
-  background: var(--page);
-  color: var(--ink);
+  background: var(--grain), var(--stage);
+  color: var(--on-stage);
   font-family: var(--mono);
   font-size: 0.875rem;
-  line-height: 1.55;
+  line-height: 1.5;
   /* Long words, such as photo file names, wrap instead of running off the screen. */
   overflow-wrap: break-word;
 }
@@ -72,149 +69,132 @@ select {
 }
 
 :focus-visible {
-  outline: 2px solid var(--clay);
+  outline: 2px solid currentColor;
   outline-offset: 2px;
 }
 
 .loading {
   min-height: 100dvh;
-  background: var(--page);
+  background: var(--stage);
 }
 
-/* Printed details: small capitals with a little air between the letters. */
+/* Paper: grain, a soft crumple of light and shade, and torn ends. It's drawn behind the
+   content, so photos can break past the paper's edge. */
+.receipt,
+.login-form,
+.hand-bar {
+  position: relative;
+  isolation: isolate;
+  color: var(--ink);
+  color-scheme: light;
+}
+
+.receipt::before,
+.login-form::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: var(--paper);
+  background-image:
+    var(--grain),
+    linear-gradient(172deg, rgb(0 0 0 / 5%), transparent 22%, rgb(255 255 255 / 55%) 38%, transparent 52%, rgb(0 0 0 / 5%) 70%, transparent 86%, rgb(0 0 0 / 7%));
+  clip-path: var(--torn);
+  content: "";
+}
+
+/* Thermal print: capitals, a little air between letters, slightly soft. */
+.store,
 .meta,
 .form-label,
 .field-label,
 .outfit-slot-label,
+.outfit-slot-name,
 .back-link,
 .day-kind,
 .day-name,
 .piece-number,
-.piece-state {
-  font-size: 0.75rem;
-  letter-spacing: 0.1em;
+.piece-name,
+.piece-state,
+.asterisks,
+.thanks,
+.screen-subtitle,
+.filter,
+.tab {
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
-/* A line of a receipt: label, dotted leader, value. */
+.receipt,
+.login-form {
+  text-shadow: 0 0 0.4px currentColor;
+}
+
+.store {
+  font-size: 1.0625rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-align: center;
+}
+
+.barcode {
+  display: block;
+  width: 96px;
+  height: 18px;
+  margin: 6px auto 0;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--ink) 0 1.4px,
+    transparent 0 2.2px,
+    var(--ink) 0 2.8px,
+    transparent 0 4.6px,
+    var(--ink) 0 6.6px,
+    transparent 0 7.3px,
+    var(--ink) 0 8px,
+    transparent 0 10px
+  );
+  opacity: 0.8;
+}
+
+.dashes,
+.tear {
+  display: block;
+  height: 1px;
+  margin: 16px 0;
+  border: 0;
+  background: repeating-linear-gradient(90deg, var(--ink) 0 4px, transparent 0 7px);
+  opacity: 0.5;
+}
+
+.asterisks {
+  margin-top: 30px;
+  font-size: 0.9375rem;
+  letter-spacing: 0.2em;
+  text-align: center;
+}
+
+.thanks {
+  margin: 14px auto 0;
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+/* A printed line: label on the left, value on the right. */
+.row,
 .line {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0 6px;
+  justify-content: space-between;
+  gap: 0 12px;
 }
 
 .leader {
-  flex: 1 1 24px;
-  min-width: 24px;
-  border-bottom: 1px dotted var(--rule);
-  transform: translateY(-4px);
+  flex: 1 1 8px;
 }
 
-/* Paper */
-
-.receipt,
-.ticket,
-.stub {
-  position: relative;
-  margin: 0 calc(var(--gutter) * -0.25);
-  padding: 22px 18px;
-  background: var(--paper);
-}
-
-/* A receipt ends in a torn, zig-zag edge. */
-.receipt {
-  margin-bottom: 26px;
-}
-
-.receipt::after {
-  position: absolute;
-  right: 0;
-  bottom: -8px;
-  left: 0;
-  height: 8px;
-  background:
-    linear-gradient(135deg, var(--paper) 50%, transparent 50%) 0 0 / 16px 16px repeat-x,
-    linear-gradient(225deg, var(--paper) 50%, transparent 50%) 0 0 / 16px 16px repeat-x;
-  content: "";
-}
-
-/* A ticket's stub tears off along a perforated line, with a notch on each side. */
-.ticket {
-  padding-bottom: 26px;
-}
-
-.stub {
-  margin-bottom: 26px;
-  padding-top: 20px;
-}
-
-.stub::before {
-  position: absolute;
-  top: 0;
-  right: 18px;
-  left: 18px;
-  border-top: 1px dashed var(--rule);
-  content: "";
-}
-
-.stub::after {
-  position: absolute;
-  top: -9px;
-  right: -9px;
-  left: -9px;
-  height: 18px;
-  background:
-    radial-gradient(circle at 9px 9px, var(--page) 8px, transparent 8.5px) left top / 18px 18px no-repeat,
-    radial-gradient(circle at 9px 9px, var(--page) 8px, transparent 8.5px) right top / 18px 18px no-repeat;
-  content: "";
-  pointer-events: none;
-}
-
-.paper-head {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0 12px;
+.meta {
   color: var(--ink-soft);
-}
-
-.paper-head + .paper-head {
-  margin-top: 2px;
-}
-
-.paper-title {
-  text-align: center;
-}
-
-.tear {
-  margin: 16px 0;
-  border: 0;
-  border-top: 1px dashed var(--rule);
-}
-
-/* A decorative barcode at the foot of a receipt. */
-.barcode {
-  display: block;
-  height: 34px;
-  margin: 20px 0 8px;
-  background: repeating-linear-gradient(
-    90deg,
-    var(--ink) 0 2px,
-    transparent 2px 4px,
-    var(--ink) 4px 5px,
-    transparent 5px 8px,
-    var(--ink) 8px 11px,
-    transparent 11px 12px,
-    var(--ink) 12px 13px,
-    transparent 13px 17px
-  );
-  opacity: 0.85;
-}
-
-.paper-foot {
-  color: var(--ink-soft);
-  text-align: center;
+  font-size: 0.75rem;
 }
 
 /* Cover screens: sign in and setup */
@@ -223,9 +203,9 @@ select {
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
-  padding: calc(28px + env(safe-area-inset-top)) var(--gutter) calc(var(--gutter) + env(safe-area-inset-bottom));
-  background: var(--page);
-  color: var(--ink);
+  padding: calc(24px + env(safe-area-inset-top)) var(--gutter) calc(var(--gutter) + env(safe-area-inset-bottom));
+  background: var(--grain), var(--stage);
+  color: var(--on-stage);
   overflow: hidden;
 }
 
@@ -233,19 +213,20 @@ select {
   display: block;
   width: 100%;
   max-width: 375px;
-  margin-bottom: 12px;
+  margin-bottom: 8px;
   overflow: visible;
 }
 
 .cover-rail-bar {
-  stroke: var(--rule);
+  stroke: currentColor;
   stroke-width: 1;
-  stroke-dasharray: 4 4;
+  stroke-dasharray: 4 3;
+  opacity: 0.5;
 }
 
 .cover-hanger {
   fill: none;
-  stroke: var(--clay);
+  stroke: currentColor;
   stroke-width: 0.8;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -278,37 +259,42 @@ select {
   }
 }
 
+/* Giant thermal type, printed in dots. */
+.cover-title,
+.screen-title {
+  font-family: var(--mono);
+  font-weight: 500;
+  text-transform: uppercase;
+  -webkit-mask: radial-gradient(circle, #000 62%, transparent 72%) 0 0 / 3px 3px;
+  mask: radial-gradient(circle, #000 62%, transparent 72%) 0 0 / 3px 3px;
+}
+
 .cover-title {
-  font-family: var(--serif);
-  font-size: clamp(4.75rem, 25vw, 7.5rem);
-  font-weight: 400;
-  line-height: 0.9;
+  font-size: clamp(3.25rem, 17vw, 5.5rem);
+  line-height: 0.95;
   letter-spacing: -0.02em;
 }
 
 .cover-line {
   margin-top: 12px;
-  font-family: var(--serif);
-  font-size: 1.375rem;
-  font-style: italic;
-  line-height: 1.2;
+  font-size: 0.8125rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .cover-note {
   margin-top: 12px;
-  color: var(--ink-soft);
+  color: var(--on-stage-soft);
 }
 
-/* The sign-in form is a ticket of its own. */
 .login-form {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 18px;
   width: 100%;
   max-width: 420px;
   margin-top: auto;
-  padding: 22px 18px 24px;
-  background: var(--paper);
+  padding: 30px 20px 30px;
 }
 
 .field {
@@ -319,11 +305,12 @@ select {
 
 .field-label {
   color: var(--ink-soft);
+  font-size: 0.75rem;
 }
 
 .field input {
   width: 100%;
-  min-height: 46px;
+  min-height: 44px;
   padding: 8px 0;
   border: 0;
   border-bottom: 1px dashed var(--rule);
@@ -335,8 +322,7 @@ select {
 }
 
 .field input:focus {
-  border-bottom-style: solid;
-  border-bottom-color: var(--ink);
+  border-bottom: 1px solid var(--ink);
   outline: none;
 }
 
@@ -347,18 +333,23 @@ select {
 }
 
 .login-message {
-  color: var(--danger);
+  color: var(--ink);
+  font-weight: 500;
 }
 
-/* Buttons */
+.login-message::before {
+  content: "** ";
+}
+
+/* Buttons: printed blocks, square and flat. */
 
 .primary-button,
 .action-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 48px;
-  padding: 0 18px;
+  min-height: 46px;
+  padding: 0 16px;
   border: 1px solid var(--ink);
   border-radius: 0;
   background: var(--ink);
@@ -376,6 +367,7 @@ select {
 }
 
 .action-button.is-quiet {
+  border-style: dashed;
   background: transparent;
   color: var(--ink);
 }
@@ -388,7 +380,7 @@ select {
 }
 
 .action-button:focus-within {
-  outline: 2px solid var(--clay);
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
 
@@ -397,22 +389,19 @@ select {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--ink-soft);
+  color: inherit;
   font-size: 0.8125rem;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   cursor: pointer;
 }
 
 .text-button.is-strong {
-  color: var(--ink);
+  font-weight: 500;
   text-decoration: underline;
-  text-decoration-style: dotted;
+  text-decoration-style: dashed;
   text-decoration-thickness: 1px;
   text-underline-offset: 4px;
-}
-
-.text-button.is-danger {
-  color: var(--danger);
 }
 
 .text-button:disabled {
@@ -433,8 +422,8 @@ select {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
-  margin-top: 22px;
+  gap: 8px;
+  margin-top: 20px;
 }
 
 .button-row .primary-button {
@@ -450,7 +439,7 @@ select {
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto 1fr auto;
   width: 100%;
-  max-width: 520px;
+  max-width: 500px;
   min-height: 100dvh;
   margin: 0 auto;
 }
@@ -459,17 +448,26 @@ select {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: env(safe-area-inset-top) var(--gutter) 0;
+  padding: env(safe-area-inset-top) calc(var(--gutter) + 4px) 0;
+  color: var(--on-stage);
 }
 
-.masthead {
-  font-family: var(--serif);
-  font-size: 1.375rem;
-  font-style: italic;
+.shell-date {
+  color: var(--on-stage-soft);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
 }
 
 .shell-main {
-  padding: 4px var(--gutter) 40px;
+  padding: 0 var(--gutter) 28px;
+}
+
+.receipt {
+  padding: 34px 20px 38px;
+}
+
+.receipt-foot {
+  margin-top: 10px;
 }
 
 .tabs {
@@ -478,8 +476,7 @@ select {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   padding-bottom: env(safe-area-inset-bottom);
-  border-top: 1px dashed var(--rule);
-  background: var(--page);
+  background: var(--grain), var(--stage);
 }
 
 .tab {
@@ -488,12 +485,11 @@ select {
   align-items: center;
   justify-content: center;
   gap: 3px;
-  min-height: 60px;
-  color: var(--ink-soft);
+  min-height: 58px;
+  margin: 6px 3px;
+  color: var(--on-stage-soft);
   font-size: 0.625rem;
-  letter-spacing: 0.1em;
   text-decoration: none;
-  text-transform: uppercase;
 }
 
 .tab-icon {
@@ -506,12 +502,10 @@ select {
   stroke-linejoin: round;
 }
 
+/* The open tab is printed on a scrap of the same paper. */
 .tab.active {
+  background: var(--grain), var(--paper);
   color: var(--ink);
-}
-
-.tab.active .tab-icon {
-  stroke: var(--clay);
 }
 
 .tab:focus-visible {
@@ -521,26 +515,18 @@ select {
 /* Screens */
 
 .screen-title {
-  margin-top: 14px;
-  font-family: var(--serif);
-  font-size: clamp(3.25rem, 16vw, 4.5rem);
-  font-weight: 400;
-  line-height: 0.95;
-  letter-spacing: -0.015em;
-}
-
-.paper-head + .screen-title,
-.back-link + .screen-title {
-  margin-top: 10px;
+  margin-top: 12px;
+  font-size: clamp(2.375rem, 12vw, 3.25rem);
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-align: center;
 }
 
 .screen-subtitle {
-  margin-top: 6px;
+  margin-top: 8px;
   color: var(--ink-soft);
-  font-family: var(--serif);
-  font-size: 1.25rem;
-  font-style: italic;
-  line-height: 1.2;
+  font-size: 0.75rem;
+  text-align: center;
 }
 
 .screen-note {
@@ -549,19 +535,18 @@ select {
 }
 
 .placeholder-body {
-  max-width: 28em;
-  margin-top: 14px;
-  font-family: var(--serif);
-  font-size: 1.3125rem;
-  line-height: 1.25;
+  max-width: 30em;
+  margin: 16px auto 0;
+  font-size: 0.875rem;
+  text-align: center;
 }
 
 .section-title {
   padding: 0;
-  font-family: var(--serif);
-  font-size: 1.75rem;
-  font-weight: 400;
-  line-height: 1.1;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 .back-link {
@@ -569,6 +554,7 @@ select {
   align-items: center;
   min-height: 44px;
   color: var(--ink-soft);
+  font-size: 0.75rem;
   text-decoration: none;
 }
 
@@ -576,12 +562,20 @@ select {
   margin-top: 16px;
   padding: 12px 14px;
   border: 1px dashed var(--rule);
-  background: var(--paper);
   color: var(--ink);
 }
 
 .note.is-alert {
-  border-color: var(--danger);
+  border-style: solid;
+  border-color: var(--ink);
+}
+
+.note.is-alert::before {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  content: "** NOTICE **";
 }
 
 .note ul {
@@ -601,31 +595,31 @@ select {
 .hint {
   margin-top: 10px;
   color: var(--ink-soft);
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
 }
 
 .text-link {
-  display: inline-flex;
+  display: flex;
   align-items: center;
+  justify-content: center;
   min-height: 44px;
-  margin-top: 8px;
+  margin-top: 10px;
   color: var(--ink);
-  font-size: 0.8125rem;
-  letter-spacing: 0.04em;
-  text-decoration-style: dotted;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-decoration-style: dashed;
   text-decoration-thickness: 1px;
+  text-transform: uppercase;
   text-underline-offset: 4px;
 }
 
-/* The week: one receipt, a printed line per day */
+/* The week: a line per day */
 
 .week-notices {
-  margin-bottom: 18px;
+  margin-top: 4px;
 }
 
 .days {
-  margin-top: 16px;
-  border-top: 1px dashed var(--rule);
   list-style: none;
 }
 
@@ -637,6 +631,10 @@ select {
   text-decoration: none;
 }
 
+.days li:last-child .day {
+  border-bottom: 0;
+}
+
 .day-name {
   font-weight: 500;
 }
@@ -645,9 +643,13 @@ select {
   color: var(--ink-soft);
 }
 
-.day.is-today .day-name,
+/* Today is starred, the way a till marks a special line. */
 .day-today {
-  color: var(--clay);
+  font-weight: 500;
+}
+
+.day.is-today .day-name::before {
+  content: "* ";
 }
 
 .day .outfit-strip {
@@ -659,18 +661,19 @@ select {
   display: none;
 }
 
-.totals {
-  margin-top: 14px;
+.totals .row {
+  padding: 2px 0;
 }
 
-/* A day's main pieces, side by side. */
+/* A day's main pieces, side by side. Photos keep their colour: it's what the planner
+   works with. */
 .outfit-strip {
   display: flex;
   gap: 6px;
 }
 
 .outfit-strip .thumb {
-  width: 46px;
+  width: 48px;
 }
 
 /* Photos */
@@ -678,7 +681,7 @@ select {
 .thumb {
   display: block;
   flex: none;
-  width: 46px;
+  width: 48px;
   aspect-ratio: 4 / 5;
   overflow: hidden;
   background: var(--photo-ground);
@@ -696,20 +699,19 @@ select {
   background: transparent;
 }
 
-/* One day: a ticket with a tear-off stub */
+/* One day */
 
 .tools {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 4px 14px;
-  margin-bottom: 12px;
+  gap: 4px 12px;
 }
 
 .tools .action-button {
-  min-height: 38px;
-  padding: 0 12px;
+  min-height: 36px;
+  padding: 0 10px;
   font-size: 0.6875rem;
 }
 
@@ -718,33 +720,36 @@ select {
   margin-top: 0;
 }
 
+.day-page > .meta {
+  margin-top: 8px;
+}
+
 /* Two classes, so it wins over .form-field's own margin further down. */
 .form-field.day-kind-field {
   margin-top: 16px;
 }
 
-/* Why a day's outfit suits you: a quiet quote. */
+/* Why a day's outfit suits you: printed as a note on the slip. */
 .why-line {
-  margin: 18px 0 0;
-  font-family: var(--serif);
-  font-size: 1.375rem;
-  font-style: italic;
-  line-height: 1.2;
+  margin-top: 16px;
+  font-size: 0.8125rem;
+  text-align: center;
 }
 
 .why-line::before {
-  content: "“";
+  display: block;
+  color: var(--ink-soft);
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  content: "NOTE";
 }
 
-.why-line::after {
-  content: "”";
-}
-
+/* The photos break past the paper's edges, like the reel's cut-outs. */
 .ticket-photos {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: 18px;
+  gap: 6px;
+  margin: 18px -30px 0;
 }
 
 .ticket-photos .thumb {
@@ -753,7 +758,7 @@ select {
 
 .ticket-photos.is-small {
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-top: 8px;
+  margin: 6px -8px 0;
 }
 
 /* A suit or native set fills the row on its own. */
@@ -765,7 +770,6 @@ select {
 .ticket-items {
   margin: 18px 0 0;
   padding: 0;
-  border-top: 1px dashed var(--rule);
   list-style: none;
 }
 
@@ -773,10 +777,10 @@ select {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0 6px;
+  gap: 0 8px;
   width: 100%;
-  min-height: 46px;
-  padding: 12px 0;
+  min-height: 44px;
+  padding: 11px 0;
   border: 0;
   border-bottom: 1px dashed var(--rule-soft);
   background: none;
@@ -790,7 +794,11 @@ button.outfit-slot {
 }
 
 .outfit-slot[aria-expanded="true"] {
-  color: var(--clay);
+  font-weight: 500;
+}
+
+.outfit-slot[aria-expanded="true"] .slot-number::before {
+  content: "> ";
 }
 
 .slot-number {
@@ -798,24 +806,34 @@ button.outfit-slot {
   font-size: 0.75rem;
 }
 
+.outfit-slot-label {
+  font-size: 0.75rem;
+}
+
 .outfit-slot-name {
-  text-align: right;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   font-size: 0.8125rem;
+  text-align: right;
 }
 
 .badge {
   flex-basis: 100%;
-  color: var(--danger);
   font-size: 0.6875rem;
   letter-spacing: 0.08em;
   text-align: right;
   text-transform: uppercase;
 }
 
-.stub .paper-title {
-  margin-bottom: 12px;
+.badge::before {
+  content: "** ";
+}
+
+.day-stub {
+  margin-top: 18px;
+}
+
+.day-stub > .meta {
+  margin-bottom: 10px;
+  text-align: center;
 }
 
 .day-actions {
@@ -834,7 +852,7 @@ button.outfit-slot {
 
 .choices-panel {
   margin-top: 18px;
-  padding: 14px;
+  padding: 14px 12px;
   border: 1px dashed var(--rule);
 }
 
@@ -851,7 +869,7 @@ button.outfit-slot {
   align-items: center;
   gap: 12px;
   width: 100%;
-  min-height: 64px;
+  min-height: 62px;
   padding: 8px 0;
   border: 0;
   border-bottom: 1px dashed var(--rule-soft);
@@ -869,25 +887,25 @@ button.outfit-slot {
 }
 
 .choice-name {
-  font-family: var(--serif);
-  font-size: 1.1875rem;
-  line-height: 1.15;
+  font-size: 0.8125rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .choice-note {
   color: var(--ink-soft);
-  font-size: 0.75rem;
+  font-size: 0.6875rem;
 }
 
-.choice-note.is-clash {
-  color: var(--clay);
+.choice-note.is-clash::before {
+  content: "** ";
 }
 
 /* Weekly check and laundry */
 
 .check-day {
   min-width: 0;
-  margin: 24px 0 0;
+  margin: 22px 0 0;
   padding: 0;
   border: 0;
 }
@@ -919,55 +937,56 @@ button.outfit-slot {
   margin: 0;
 }
 
-/* Wardrobe: a numbered catalogue */
+/* Wardrobe: an itemised catalogue */
 
 .add-row {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 8px;
-  margin-top: 20px;
+  margin-top: 18px;
 }
 
 .filters {
   display: flex;
-  gap: 18px;
-  margin: 24px calc(var(--gutter) * -1) 0;
-  padding: 0 var(--gutter);
-  border-bottom: 1px solid var(--ink);
+  gap: 16px;
+  margin: 22px -20px 0;
+  padding: 0 20px;
   overflow-x: auto;
   scrollbar-width: none;
 }
 
 .filter {
   flex: none;
-  min-height: 42px;
-  padding: 0 0 2px;
+  min-height: 40px;
+  padding: 0;
   border: 0;
-  border-bottom: 2px solid transparent;
   background: transparent;
   color: var(--ink-soft);
   font-size: 0.75rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   cursor: pointer;
 }
 
 .filter[aria-pressed="true"] {
-  border-bottom-color: var(--clay);
   color: var(--ink);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-style: dashed;
+  text-underline-offset: 5px;
 }
 
 .filter-count {
   margin-left: 2px;
-  color: var(--ink-soft);
+  font-weight: 400;
 }
 
 .pieces {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px 12px;
-  margin: 20px 0 0;
-  padding: 0;
+  gap: 22px 12px;
+  margin: 16px 0 0;
+  padding: 16px 0 0;
+  border-top: 1px dashed var(--rule-soft);
   list-style: none;
 }
 
@@ -984,7 +1003,7 @@ button.outfit-slot {
   aspect-ratio: 4 / 5;
   margin-bottom: 8px;
   overflow: hidden;
-  background: var(--paper);
+  background: var(--photo-ground);
 }
 
 .piece-photo img {
@@ -994,33 +1013,30 @@ button.outfit-slot {
   object-fit: cover;
 }
 
-.piece-number {
-  color: var(--ink-soft);
-}
-
-.piece-name {
-  font-family: var(--serif);
-  font-size: 1.1875rem;
-  line-height: 1.1;
-}
-
+.piece-number,
 .piece-state {
   color: var(--ink-soft);
   font-size: 0.6875rem;
 }
 
-.piece-state.is-pending {
-  color: var(--clay);
+.piece-name {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.piece-state.is-pending::before {
+  content: "** ";
 }
 
 /* One piece */
 
 .piece-detail-photo {
-  margin-top: 8px;
+  margin: 8px -30px 0;
   aspect-ratio: 4 / 5;
-  max-height: 60dvh;
+  max-height: 62dvh;
   overflow: hidden;
-  background: var(--paper);
+  background: var(--photo-ground);
 }
 
 .piece-detail-photo img {
@@ -1047,21 +1063,23 @@ button.outfit-slot {
 
 .swatch {
   display: block;
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
   border: 1px solid var(--rule-soft);
 }
 
 .swatches-label {
   color: var(--ink-soft);
-  font-size: 0.75rem;
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .piece-form {
   display: flex;
   flex-direction: column;
-  gap: 22px;
-  margin-top: 24px;
+  gap: 20px;
+  margin-top: 22px;
 }
 
 .form-field {
@@ -1077,13 +1095,14 @@ button.outfit-slot {
 .form-label {
   padding: 0;
   color: var(--ink-soft);
+  font-size: 0.75rem;
 }
 
-/* Fields are a dashed line, like a form printed on a ticket. */
+/* Fields are a dashed line, like a blank on a printed slip. */
 .form-field input[type="text"],
 .form-field select {
   width: 100%;
-  min-height: 46px;
+  min-height: 44px;
   padding: 8px 0;
   border: 0;
   border-bottom: 1px dashed var(--rule);
@@ -1095,8 +1114,7 @@ button.outfit-slot {
 
 .form-field input[type="text"]:focus,
 .form-field select:focus {
-  border-bottom-style: solid;
-  border-bottom-color: var(--ink);
+  border-bottom: 1px solid var(--ink);
   outline: none;
 }
 
@@ -1115,10 +1133,12 @@ button.outfit-slot {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 42px;
+  min-height: 40px;
   padding: 0 12px;
   border: 1px dashed var(--rule);
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   cursor: pointer;
 }
 
@@ -1129,27 +1149,26 @@ button.outfit-slot {
 }
 
 .choice input {
-  accent-color: var(--clay);
+  accent-color: var(--ink);
 }
 
 /* Style */
 
 .style-heading {
-  margin-top: 32px;
+  margin-top: 30px;
 }
 
 .style-cards {
   display: grid;
-  gap: 12px;
-  margin-top: 12px;
+  margin-top: 8px;
 }
 
 .style-card {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 16px 16px 18px;
-  background: var(--paper);
+  gap: 6px;
+  padding: 14px 0;
+  border-bottom: 1px dashed var(--rule-soft);
 }
 
 .style-card .hint {
@@ -1157,15 +1176,15 @@ button.outfit-slot {
 }
 
 .style-card-title {
-  font-family: var(--serif);
-  font-size: 1.625rem;
-  font-weight: 400;
-  line-height: 1.05;
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .style-card-count {
   color: var(--ink-soft);
-  font-style: italic;
+  font-weight: 400;
 }
 
 .swatch-row {
@@ -1189,7 +1208,7 @@ button.outfit-slot {
   align-items: flex-start;
   gap: 8px;
   padding: 14px 0;
-  border-top: 1px dashed var(--rule);
+  border-top: 1px dashed var(--rule-soft);
 }
 
 .reading .form-field {
@@ -1197,21 +1216,20 @@ button.outfit-slot {
 }
 
 .reading-text {
-  font-family: var(--serif);
-  font-size: 1.1875rem;
-  line-height: 1.15;
+  font-size: 0.8125rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
-.reading-text.is-pending {
-  color: var(--clay);
-  font-style: italic;
+.reading-text.is-pending::before {
+  content: "** ";
 }
 
-/* Hand control: floats just above the tabs while the camera is on. */
+/* Hand control: a paper slip floating above the tabs while the camera is on. */
 
 .hand-bar {
   position: fixed;
-  bottom: calc(68px + env(safe-area-inset-bottom));
+  bottom: calc(72px + env(safe-area-inset-bottom));
   left: 50%;
   z-index: 10;
   display: grid;
@@ -1220,10 +1238,10 @@ button.outfit-slot {
     "preview text"
     "preview off";
   column-gap: 12px;
-  width: calc(min(520px, 100%) - 24px);
-  padding: 10px 12px;
+  width: calc(min(500px, 100%) - 24px);
+  padding: 12px;
   border: 1px solid var(--ink);
-  background: var(--paper);
+  background: var(--grain), var(--paper);
   transform: translateX(-50%);
 }
 
@@ -1247,9 +1265,10 @@ button.outfit-slot {
 }
 
 .hand-status {
-  font-family: var(--serif);
-  font-size: 1.1875rem;
-  line-height: 1.15;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .hand-progress {
@@ -1257,13 +1276,13 @@ button.outfit-slot {
   width: 100%;
   height: 6px;
   margin-top: 4px;
-  accent-color: var(--clay);
+  accent-color: var(--ink);
 }
 
 .hand-help {
   margin-top: 4px;
   color: var(--ink-soft);
-  font-size: 0.75rem;
+  font-size: 0.6875rem;
   line-height: 1.4;
 }
 

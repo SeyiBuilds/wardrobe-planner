@@ -84,6 +84,13 @@ export function WeekScreen() {
 
   return (
     <>
+      <p className="row meta">
+        <span>{receiptDates(days)}</span>
+        <span>Check: {String(weekNumber(days[0])).padStart(3, "0")}</span>
+      </p>
+      <h1 className="screen-title">{status.showingNextWeek ? "Next week" : "This week"}</h1>
+      <p className="screen-subtitle">{formatWeekRange(days)}</p>
+
       <div className="week-notices">
         <WeekAction />
         {planning.error && (
@@ -93,59 +100,50 @@ export function WeekScreen() {
         )}
       </div>
 
-      <section className="receipt" aria-labelledby="week-title">
-        <p className="meta paper-title">Wardrobe · weekly receipt</p>
-        <p className="paper-head meta">
-          <span>No. {String(weekNumber(days[0])).padStart(3, "0")}</span>
-          <span>{receiptDates(days)}</span>
-        </p>
-        <h1 id="week-title" className="screen-title">
-          {status.showingNextWeek ? "Next week" : "This week"}
-        </h1>
-        <p className="screen-subtitle">{formatWeekRange(days)}</p>
-
-        <ol className="days">
-          {status.shownDays.map((day, index) => {
-            const outfit = outfits.get(day);
-            const isToday = day === status.window.today;
-            return (
-              <li key={day}>
-                <Link to={`/day/${day}`} className={isToday ? "day is-today" : "day"}>
-                  <span className="line">
-                    <span className="day-name">{dayName(days[index])}</span>
+      <span className="dashes" aria-hidden="true" />
+      <ol className="days">
+        {status.shownDays.map((day, index) => {
+          const outfit = outfits.get(day);
+          const isToday = day === status.window.today;
+          return (
+            <li key={day}>
+              <Link to={`/day/${day}`} className={isToday ? "day is-today" : "day"}>
+                <span className="row">
+                  <span>
+                    <span className="day-name">{dayName(days[index])}</span>{" "}
                     <span className="day-date meta">
                       {shortDate(days[index])}
                       {isToday && <span className="day-today"> · Today</span>}
                     </span>
-                    <span className="leader" aria-hidden="true" />
-                    <span className="day-kind">
-                      {outfit
-                        ? `${dayTypeLabel(outfit.day_type)}${outfit.checked_at && outfit.worn?.length ? " · Worn" : ""}`
-                        : day < status.window.today ? "Not planned" : "Not planned yet"}
-                    </span>
                   </span>
-                  <OutfitStrip outfit={outfit} pieces={pieces} links={wardrobe.links} />
-                </Link>
-              </li>
-            );
-          })}
-        </ol>
+                  <span className="day-kind">
+                    {outfit
+                      ? `${dayTypeLabel(outfit.day_type)}${outfit.checked_at && outfit.worn?.length ? " · Worn" : ""}`
+                      : day < status.window.today ? "Not planned" : "Not planned yet"}
+                  </span>
+                </span>
+                <OutfitStrip outfit={outfit} pieces={pieces} links={wardrobe.links} />
+              </Link>
+            </li>
+          );
+        })}
+      </ol>
+      <span className="dashes" aria-hidden="true" />
 
-        <div className="totals">
-          <p className="line meta">
-            <span>Outfits planned</span>
-            <span className="leader" aria-hidden="true" />
-            <span>{planned}</span>
-          </p>
-          <p className="line meta">
-            <span>In the wash</span>
-            <span className="leader" aria-hidden="true" />
-            <span>{inWash}</span>
-          </p>
-        </div>
-        <span className="barcode" aria-hidden="true" />
-        <p className="paper-foot meta">Wear well</p>
-      </section>
+      <div className="totals">
+        <p className="row">
+          <span>Outfits</span>
+          <span>{planned}</span>
+        </p>
+        <p className="row">
+          <span>In the wash</span>
+          <span>{inWash}</span>
+        </p>
+        <p className="row">
+          <span>Clean pieces</span>
+          <span>{(wardrobe.pieces ?? []).length - inWash}</span>
+        </p>
+      </div>
 
       <Link to="/week/usual" className="text-link">
         Change your usual week
@@ -162,10 +160,10 @@ function weekNumber(date: Date): number {
   return 1 + Math.round(((day.getTime() - firstThursday.getTime()) / 86_400_000 - 3 + ((firstThursday.getDay() + 6) % 7)) / 7);
 }
 
-// "16.11 – 22.11.26", the way a till prints dates.
+// "16/11 – 22/11/2026", the way a till prints dates.
 function receiptDates(days: Date[]): string {
   const two = (n: number) => String(n).padStart(2, "0");
   const first = days[0];
   const last = days[days.length - 1];
-  return `${two(first.getDate())}.${two(first.getMonth() + 1)} – ${two(last.getDate())}.${two(last.getMonth() + 1)}.${String(last.getFullYear()).slice(2)}`;
+  return `${two(first.getDate())}/${two(first.getMonth() + 1)} – ${two(last.getDate())}/${two(last.getMonth() + 1)}/${last.getFullYear()}`;
 }

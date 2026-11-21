@@ -82,7 +82,7 @@ export function DayScreen() {
     if (swipe) goTo(swipe);
   }
 
-  // The day is a ticket; what you can do with it sits on a tear-off stub underneath.
+  // The day is printed as a ticket; what you can do with it sits at the foot, past a tear line.
   const page = (content: ReactNode, stub?: ReactNode) => (
     <div className="day-page" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
       <div className="tools">
@@ -99,20 +99,21 @@ export function DayScreen() {
         )}
       </div>
       {hands.problem && <p className="note">{hands.problem}</p>}
-      <article className="ticket" aria-labelledby="day-title">
-        <p className="paper-head meta">
-          <span>Outfit ticket</span>
-          <span>
-            {shortDate(date)}
-            {isToday && " · Today"}
-          </span>
-        </p>
-        <h1 id="day-title" className="screen-title">
-          {dayName(date)}
-        </h1>
-        {content}
-      </article>
-      {stub && <div className="stub">{stub}</div>}
+      <p className="row meta">
+        <span>Outfit ticket</span>
+        <span>
+          {shortDate(date)}
+          {isToday && " · Today"}
+        </span>
+      </p>
+      <h1 className="screen-title">{dayName(date)}</h1>
+      {content}
+      {stub && (
+        <div className="day-stub">
+          <span className="dashes" aria-hidden="true" />
+          {stub}
+        </div>
+      )}
     </div>
   );
 

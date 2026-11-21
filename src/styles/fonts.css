@@ -1,6 +1,6 @@
 /* Self-hosted: font files live in the project and are never loaded from a font CDN. */
 
-/* The printed lines of a receipt: labels, details and buttons. */
+/* Thermal receipt print: every word in the app. */
 @font-face {
   font-family: "DM Mono";
   src: url("../assets/fonts/dm-mono-latin-400-normal.woff2") format("woff2");
@@ -14,22 +14,5 @@
   src: url("../assets/fonts/dm-mono-latin-500-normal.woff2") format("woff2");
   font-weight: 500;
   font-style: normal;
-  font-display: swap;
-}
-
-/* The big words: headings, names and quotes. */
-@font-face {
-  font-family: "Instrument Serif";
-  src: url("../assets/fonts/instrument-serif-latin-400-normal.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Instrument Serif";
-  src: url("../assets/fonts/instrument-serif-latin-400-italic.woff2") format("woff2");
-  font-weight: 400;
-  font-style: italic;
   font-display: swap;
 }
