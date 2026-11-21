@@ -186,7 +186,7 @@ describe("when signed in", () => {
     await user.click(await screen.findByRole("link", { name: "Style" }));
 
     expect(screen.getByRole("heading", { name: "Style", level: 1 })).toBeInTheDocument();
-    expect(screen.getByLabelText("Choose pictures")).toBeInTheDocument();
+    expect(screen.getByLabelText("Add pictures")).toBeInTheDocument();
   });
 
   it("sends an unknown address back to this week", async () => {

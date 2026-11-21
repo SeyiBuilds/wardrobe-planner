@@ -65,10 +65,10 @@ describe("hand control", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Use hand control" }));
     const bar = await screen.findByRole("region", { name: "Hand control" });
-    expect(bar).toHaveTextContent("Show your hand to the camera");
+    expect(bar).toHaveTextContent("Show your palm");
 
     camera.push({ time: 0, hand: { x: 0.8, y: 0.5 }, thumbUp: false });
-    expect(bar).toHaveTextContent("I can see your hand");
+    expect(bar).toHaveTextContent("Hand seen");
 
     swipeLeft(camera.push, 66);
     expect(onGesture).toHaveBeenCalledWith("next");
@@ -105,7 +105,7 @@ describe("hand control", () => {
     await userEvent.click(screen.getByRole("button", { name: "Use hand control" }));
     await screen.findByRole("region", { name: "Hand control" });
 
-    await screen.findByText(/turned off after a while without seeing a hand/, {}, { timeout: 2500 });
+    await screen.findByText(/no hand seen/, {}, { timeout: 2500 });
     expect(camera.stop).toHaveBeenCalled();
   });
 
@@ -149,14 +149,14 @@ describe("hand control", () => {
     expect(bar).toHaveTextContent("Starting the camera…");
 
     act(() => hooks.onStep!({ step: "download", fraction: 0.4 }));
-    expect(bar).toHaveTextContent("Loading hand tracking: 40%");
-    expect(bar).toHaveTextContent("only slow the first time");
+    expect(bar).toHaveTextContent("Loading 40%");
+    expect(bar).toHaveTextContent("Slow only the first time");
 
     act(() => hooks.onStep!({ step: "setup" }));
-    expect(bar).toHaveTextContent("Getting hand tracking ready…");
+    expect(bar).toHaveTextContent("Getting ready…");
 
     await act(async () => hooks.finish!(vi.fn()));
-    expect(bar).toHaveTextContent("Show your hand to the camera");
+    expect(bar).toHaveTextContent("Show your palm");
   });
 
   it("stops loading when you turn it off", async () => {

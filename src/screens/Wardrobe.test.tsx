@@ -74,16 +74,15 @@ describe("Wardrobe screen", () => {
     renderAt("/wardrobe");
 
     expect(screen.getByText(/Your wardrobe is empty/)).toBeInTheDocument();
-    expect(screen.getByLabelText("Take a photo")).toHaveAttribute("capture", "environment");
-    expect(screen.getByLabelText("Choose photos")).toHaveAttribute("multiple");
+    expect(screen.getByLabelText("Take photo")).toHaveAttribute("capture", "environment");
+    expect(screen.getByLabelText("Add photos")).toHaveAttribute("multiple");
   });
 
   it("accepts zips as well as photos", () => {
     wardrobe();
     renderAt("/wardrobe");
 
-    expect(screen.getByLabelText("Choose photos")).toHaveAttribute("accept", "image/*,.zip,application/zip");
-    expect(screen.getByText(/a \.zip of photos/)).toBeInTheDocument();
+    expect(screen.getByLabelText("Add photos")).toHaveAttribute("accept", "image/*,.zip,application/zip");
   });
 
   it("offers a folder picker where the device has one", () => {
@@ -103,10 +102,9 @@ describe("Wardrobe screen", () => {
     wardrobe();
     renderAt("/wardrobe");
 
-    const folder = screen.getByLabelText("Choose a folder") as HTMLInputElement;
+    const folder = screen.getByLabelText("Add folder") as HTMLInputElement;
     expect(folder.webkitdirectory).toBe(true);
     expect(matchMedia).toHaveBeenCalledWith("(pointer: fine)");
-    expect(screen.getByText(/or a whole folder/)).toBeInTheDocument();
 
     vi.unstubAllGlobals();
     delete (HTMLInputElement.prototype as { webkitdirectory?: boolean }).webkitdirectory;
@@ -117,7 +115,7 @@ describe("Wardrobe screen", () => {
     wardrobe();
     renderAt("/wardrobe");
 
-    expect(screen.queryByLabelText("Choose a folder")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Add folder")).not.toBeInTheDocument();
     vi.unstubAllGlobals();
   });
 
@@ -125,8 +123,8 @@ describe("Wardrobe screen", () => {
     wardrobe({ unpacking: true });
     renderAt("/wardrobe");
 
-    expect(screen.getByText("Opening your files…")).toBeInTheDocument();
-    expect(screen.getByLabelText("Choose photos")).toBeDisabled();
+    expect(screen.getByText("Opening…")).toBeInTheDocument();
+    expect(screen.getByLabelText("Add photos")).toBeDisabled();
   });
 
   it("hands chosen photos over to be added", async () => {
@@ -134,7 +132,7 @@ describe("Wardrobe screen", () => {
     renderAt("/wardrobe");
     const file = new File(["x"], "shirt.jpg", { type: "image/jpeg" });
 
-    await userEvent.upload(screen.getByLabelText("Choose photos"), file);
+    await userEvent.upload(screen.getByLabelText("Add photos"), file);
 
     expect(value.addPhotos).toHaveBeenCalledWith([file]);
   });
@@ -151,9 +149,9 @@ describe("Wardrobe screen", () => {
     renderAt("/wardrobe");
 
     expect(screen.getByText("4 pieces")).toBeInTheDocument();
-    expect(screen.getByText("Waiting to be read")).toBeInTheDocument();
-    expect(screen.getByText("Check this")).toBeInTheDocument();
-    expect(screen.getByText("Fill this in")).toBeInTheDocument();
+    expect(screen.getByText("Reading…")).toBeInTheDocument();
+    expect(screen.getByText("To check")).toBeInTheDocument();
+    expect(screen.getByText("Needs details")).toBeInTheDocument();
     expect(screen.getAllByText("Not read yet")).toHaveLength(2);
   });
 
@@ -178,7 +176,7 @@ describe("Wardrobe screen", () => {
     });
     renderAt("/wardrobe");
 
-    expect(screen.getByText(/free AI allowance has run out/)).toHaveTextContent("1 photo will be read");
+    expect(screen.getByText(/AI limit reached/)).toHaveTextContent("1 photo will wait");
     await userEvent.click(screen.getByRole("button", { name: "Try now" }));
     expect(value.resumeReading).toHaveBeenCalled();
   });
@@ -190,7 +188,7 @@ describe("Wardrobe screen", () => {
     });
     renderAt("/wardrobe");
 
-    expect(screen.getByText(/isn't connected yet/)).toBeInTheDocument();
+    expect(screen.getByText(/AI not connected/)).toBeInTheDocument();
   });
 
   it("lists photos that couldn't be added", () => {
@@ -314,10 +312,10 @@ describe("Piece screen", () => {
     const confirm = vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValueOnce(true);
     renderAt("/wardrobe/p1");
 
-    await user.click(screen.getByRole("button", { name: "Delete piece" }));
+    await user.click(screen.getByRole("button", { name: "Delete" }));
     expect(value.remove).not.toHaveBeenCalled();
 
-    await user.click(screen.getByRole("button", { name: "Delete piece" }));
+    await user.click(screen.getByRole("button", { name: "Delete" }));
     expect(value.remove).toHaveBeenCalledOnce();
     confirm.mockRestore();
   });
@@ -326,7 +324,7 @@ describe("Piece screen", () => {
     const value = wardrobe({ pieces: [piece({ name: "", label_status: "failed", reviewed: false })] });
     renderAt("/wardrobe/p1");
 
-    await userEvent.click(screen.getByRole("button", { name: "Try reading again" }));
+    await userEvent.click(screen.getByRole("button", { name: "Try again" }));
 
     expect(value.readAgain).toHaveBeenCalledWith("p1");
   });

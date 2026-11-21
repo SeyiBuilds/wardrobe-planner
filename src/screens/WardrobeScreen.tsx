@@ -16,9 +16,9 @@ function photos(count: number) {
 
 function pieceState(piece: Piece): string {
   if (piece.reviewed) return singularLabel(piece.type);
-  if (piece.label_status === "waiting") return "Waiting to be read";
-  if (piece.label_status === "failed") return "Fill this in";
-  return "Check this";
+  if (piece.label_status === "waiting") return "Reading…";
+  if (piece.label_status === "failed") return "Needs details";
+  return "To check";
 }
 
 function QueueNote({ queue, waiting, onRetry }: { queue: QueueState; waiting: number; onRetry: () => void }) {
@@ -27,10 +27,7 @@ function QueueNote({ queue, waiting, onRetry }: { queue: QueueState; waiting: nu
   if (queue.state === "paused" && queue.reason === "allowance") {
     return (
       <div className="note" role="status">
-        <p>
-          The free AI allowance has run out for now. {photos(waiting)} will be read the next time you open the app
-          after it resets.
-        </p>
+        <p>AI limit reached. {photos(waiting)} will wait.</p>
         <button type="button" className="text-button is-strong" onClick={onRetry}>
           Try now
         </button>
@@ -40,7 +37,7 @@ function QueueNote({ queue, waiting, onRetry }: { queue: QueueState; waiting: nu
   if (queue.state === "paused" && queue.reason === "unavailable") {
     return (
       <p className="note" role="status">
-        AI reading isn't connected yet. Your photos are saved and will be read once it is.
+        AI not connected. Photos saved.
       </p>
     );
   }
@@ -56,7 +53,7 @@ function QueueNote({ queue, waiting, onRetry }: { queue: QueueState; waiting: nu
   }
   return (
     <p className="note" role="status">
-      Reading {photos(waiting)} with AI…
+      Reading {photos(waiting)}…
     </p>
   );
 }
@@ -101,7 +98,7 @@ export function WardrobeScreen() {
             disabled={busy}
             onChange={handleFiles}
           />
-          Take a photo
+          Take photo
         </label>
         <label className={busy ? "action-button is-quiet is-disabled" : "action-button is-quiet"}>
           <input
@@ -112,7 +109,7 @@ export function WardrobeScreen() {
             disabled={busy}
             onChange={handleFiles}
           />
-          Choose photos
+          Add photos
         </label>
         {folderPicker && (
           <label className={busy ? "action-button is-quiet is-disabled" : "action-button is-quiet"}>
@@ -126,23 +123,15 @@ export function WardrobeScreen() {
                 if (input) input.webkitdirectory = true;
               }}
             />
-            Choose a folder
+            Add folder
           </label>
         )}
       </div>
-      <p className="hint">
-        Lay each piece flat or hang it against a plain wall, in good light. Keep faces and anything personal out of
-        the shot.
-      </p>
-      <p className="hint">
-        {folderPicker
-          ? "You can pick several photos at once, a .zip of photos, or a whole folder."
-          : "You can pick several photos at once, or a .zip of photos."}
-      </p>
+      <p className="hint">Flat, plain background, no faces.</p>
 
       {wardrobe.unpacking && (
         <p className="note" role="status">
-          Opening your files…
+          Opening…
         </p>
       )}
 

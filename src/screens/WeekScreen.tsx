@@ -2,7 +2,7 @@ import { Link } from "react-router";
 import { dayTypeLabel, OutfitStrip } from "../components/OutfitParts";
 import { usePlanning } from "../lib/planning";
 import { useWardrobe } from "../lib/wardrobe";
-import { dayName, formatWeekRange, parseDay, shortDate } from "../lib/week";
+import { dayName, parseDay, shortDate } from "../lib/week";
 
 // What the week needs next: the weekly check, planning, or nothing.
 function WeekAction() {
@@ -13,12 +13,9 @@ function WeekAction() {
   if (status.due.length > 0) {
     return (
       <div className="note">
-        <p>
-          Weekly check: tell the app what you wore and what's been washed. Then it plans{" "}
-          {status.window.sundayEvening ? "next week" : "your week"}.
-        </p>
+        <p>Weekly check due.</p>
         <Link to="/check" className="action-button">
-          Start the check
+          Start check
         </Link>
       </div>
     );
@@ -27,17 +24,16 @@ function WeekAction() {
   if (status.toPlan.length === 0 || wardrobe.pieces === null) return null;
 
   if (wardrobe.pieces.length === 0) {
-    return <p className="note">Add your clothes in the Wardrobe tab, and the planner can fill your week.</p>;
+    return <p className="note">Add clothes to start.</p>;
   }
 
   const label = status.window.sundayEvening
     ? "Plan next week"
     : status.toPlan.length === 7
       ? "Plan this week"
-      : "Plan the rest of this week";
+      : "Plan the rest";
   return (
-    <div className="note">
-      <p>The planner picks outfits from your clean clothes. You can change any day afterwards.</p>
+    <div className="button-row">
       <button type="button" className="action-button" disabled={planning.working} onClick={() => void planning.planMissing()}>
         {planning.working ? "Planning…" : label}
       </button>
@@ -84,12 +80,8 @@ export function WeekScreen() {
 
   return (
     <>
-      <p className="row meta">
-        <span>{receiptDates(days)}</span>
-        <span>Check: {String(weekNumber(days[0])).padStart(3, "0")}</span>
-      </p>
       <h1 className="screen-title">{status.showingNextWeek ? "Next week" : "This week"}</h1>
-      <p className="screen-subtitle">{formatWeekRange(days)}</p>
+      <p className="screen-subtitle">{receiptDates(days)}</p>
 
       <div className="week-notices">
         <WeekAction />
@@ -139,25 +131,13 @@ export function WeekScreen() {
           <span>In the wash</span>
           <span>{inWash}</span>
         </p>
-        <p className="row">
-          <span>Clean pieces</span>
-          <span>{(wardrobe.pieces ?? []).length - inWash}</span>
-        </p>
       </div>
 
       <Link to="/week/usual" className="text-link">
-        Change your usual week
+        Usual week
       </Link>
     </>
   );
-}
-
-// The week's number in the year (ISO, Monday first), printed like a receipt number.
-function weekNumber(date: Date): number {
-  const day = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-  day.setDate(day.getDate() + 3 - ((day.getDay() + 6) % 7));
-  const firstThursday = new Date(day.getFullYear(), 0, 4);
-  return 1 + Math.round(((day.getTime() - firstThursday.getTime()) / 86_400_000 - 3 + ((firstThursday.getDay() + 6) % 7)) / 7);
 }
 
 // "16/11 – 22/11/2026", the way a till prints dates.

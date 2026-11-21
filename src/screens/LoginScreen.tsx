@@ -50,7 +50,6 @@ export function LoginScreen({ client }: LoginScreenProps) {
       </svg>
 
       <h1 className="cover-title">Wardrobe</h1>
-      <p className="cover-line">Sign in to see this week's outfits.</p>
 
       <form className="login-form" onSubmit={handleSubmit}>
         <label className="field">

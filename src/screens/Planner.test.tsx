@@ -181,7 +181,7 @@ describe("This week", () => {
     const planning = setup();
     renderAt("/");
 
-    await userEvent.click(screen.getByRole("button", { name: "Plan the rest of this week" }));
+    await userEvent.click(screen.getByRole("button", { name: "Plan the rest" }));
 
     expect(planning.planMissing).toHaveBeenCalled();
   });
@@ -190,7 +190,7 @@ describe("This week", () => {
     setup({ pieces: [] });
     renderAt("/");
 
-    expect(screen.getByText(/Add your clothes/)).toBeInTheDocument();
+    expect(screen.getByText(/Add clothes/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Plan/ })).not.toBeInTheDocument();
   });
 
@@ -199,7 +199,7 @@ describe("This week", () => {
     setup({ now: SUNDAY_EVENING, outfits: week });
     renderAt("/");
 
-    expect(screen.getByRole("link", { name: "Start the check" })).toHaveAttribute("href", "/check");
+    expect(screen.getByRole("link", { name: "Start check" })).toHaveAttribute("href", "/check");
     expect(screen.queryByRole("button", { name: /Plan/ })).not.toBeInTheDocument();
   });
 
@@ -215,7 +215,7 @@ describe("This week", () => {
     setup();
     renderAt("/");
 
-    expect(screen.getByRole("link", { name: "Change your usual week" })).toHaveAttribute("href", "/week/usual");
+    expect(screen.getByRole("link", { name: "Usual week" })).toHaveAttribute("href", "/week/usual");
   });
 });
 
@@ -277,7 +277,7 @@ describe("Day page", () => {
     renderAt(`/day/${DAY}`);
 
     await userEvent.click(screen.getByRole("button", { name: /Change shoes/ }));
-    await userEvent.click(screen.getByRole("button", { name: "Leave it empty" }));
+    await userEvent.click(screen.getByRole("button", { name: "None" }));
 
     expect(planning.swap).toHaveBeenCalledWith(DAY, "shoes", null);
   });
@@ -324,7 +324,7 @@ describe("Day page", () => {
     const planning = setup({ outfits: [outfit(DAY, DRESSED)], planning: { pendingWorn: DAY } });
     renderAt(`/day/${DAY}`);
 
-    expect(screen.getByRole("status")).toHaveTextContent("Marked as worn");
+    expect(screen.getByRole("status")).toHaveTextContent("Marked worn");
     await userEvent.click(screen.getByRole("button", { name: "Undo" }));
 
     expect(planning.undoWorn).toHaveBeenCalled();
@@ -342,7 +342,7 @@ describe("Day page", () => {
     const planning = setup();
     renderAt(`/day/${DAY}`);
 
-    await userEvent.click(screen.getByRole("button", { name: "Plan this day" }));
+    await userEvent.click(screen.getByRole("button", { name: "Plan" }));
 
     expect(planning.replanDay).toHaveBeenCalledWith(DAY);
   });
@@ -371,7 +371,7 @@ describe("Hand control on the day page", () => {
     setup({ outfits: [outfit(DAY, DRESSED)] });
     renderAt(`/day/${DAY}`);
 
-    await userEvent.click(screen.getByRole("button", { name: "Use hand control" }));
+    await userEvent.click(screen.getByRole("button", { name: "Hand control" }));
 
     expect(hands.start).toHaveBeenCalled();
   });
@@ -485,13 +485,13 @@ describe("Weekly check", () => {
     await userEvent.click(screen.getByRole("button", { name: "Next" }));
 
     // The worn white shirt has used its one wear, and the polo was already waiting.
-    const washList = screen.getByRole("group", { name: /washed/ });
+    const washList = screen.getByRole("group", { name: /clean/ });
     expect(within(washList).getAllByRole("checkbox").map((box) => box.getAttribute("name"))).toEqual([
       TOP.id,
       WASHING.id,
     ]);
     await userEvent.click(screen.getByRole("checkbox", { name: /White shirt/ }));
-    await userEvent.click(screen.getByRole("button", { name: "Finish and plan" }));
+    await userEvent.click(screen.getByRole("button", { name: "Finish" }));
 
     expect(planning.finishCheck).toHaveBeenCalledWith(
       { [monday.id]: [TOP.id, TROUSERS.id, SHOES.id], [tuesday.id]: [] },
@@ -523,7 +523,7 @@ describe("Laundry", () => {
     setup({ pieces: [TOP] });
     renderAt("/laundry");
 
-    expect(screen.getByText(/Nothing's in the wash/)).toBeInTheDocument();
+    expect(screen.getByText(/Empty/)).toBeInTheDocument();
   });
 });
 
@@ -532,7 +532,7 @@ describe("Piece page laundry", () => {
     const planning = setup();
     renderAt(`/wardrobe/${TROUSERS.id}`);
 
-    await userEvent.click(screen.getByRole("button", { name: "Send to the wash" }));
+    await userEvent.click(screen.getByRole("button", { name: "Wash" }));
 
     expect(planning.sendToWash).toHaveBeenCalledWith(TROUSERS.id);
   });
@@ -551,6 +551,6 @@ describe("Piece page laundry", () => {
     setup();
     renderAt(`/wardrobe/${SHOES.id}`);
 
-    expect(screen.queryByRole("button", { name: "Send to the wash" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Wash" })).not.toBeInTheDocument();
   });
 });

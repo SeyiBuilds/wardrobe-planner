@@ -92,21 +92,17 @@ export function DayScreen() {
         {hands.status === "off" && (
           <>
             <button type="button" className="action-button is-quiet" onClick={hands.start}>
-              Use hand control
+              Hand control
             </button>
-            <span className="hint">Or swipe left and right to change day.</span>
           </>
         )}
       </div>
       {hands.problem && <p className="note">{hands.problem}</p>}
-      <p className="row meta">
-        <span>Outfit ticket</span>
-        <span>
-          {shortDate(date)}
-          {isToday && " · Today"}
-        </span>
-      </p>
       <h1 className="screen-title">{dayName(date)}</h1>
+      <p className="screen-subtitle">
+        {shortDate(date)}
+        {isToday && " · Today"}
+      </p>
       {content}
       {stub && (
         <div className="day-stub">
@@ -128,10 +124,10 @@ export function DayScreen() {
   if (!outfit) {
     return page(
       <>
-        <p className="placeholder-body">This day hasn't been planned yet.</p>
+        <p className="placeholder-body">Not planned.</p>
         <div className="button-row">
           <button type="button" className="action-button" disabled={planning.working} onClick={() => void planning.replanDay(day)}>
-            {planning.working ? "Planning…" : "Plan this day"}
+            {planning.working ? "Planning…" : "Plan"}
           </button>
         </div>
         {error}
@@ -195,7 +191,7 @@ export function DayScreen() {
   return page(
     <>
       {locked ? (
-        <p className="screen-note">This day is done: what you wore has been counted, so it can't be changed.</p>
+        <p className="screen-note">Worn.</p>
       ) : (
         <label className="form-field day-kind-field">
           <span className="form-label">Kind of day</span>
@@ -215,7 +211,7 @@ export function DayScreen() {
 
       {pending && (
         <div className="note" role="status">
-          <p>Marked as worn. It's counted in a few seconds.</p>
+          <p>Marked worn.</p>
           <button type="button" className="text-button is-strong" onClick={planning.undoWorn}>
             Undo
           </button>
@@ -260,7 +256,7 @@ export function DayScreen() {
           <ChoiceList day={day} slot={choosing} current={slots[choosing]} onChoose={(id) => void choose(choosing, id)} />
           <div className="button-row">
             <button type="button" className="text-button" onClick={() => void choose(choosing, null)}>
-              Leave it empty
+              None
             </button>
             <button type="button" className="text-button" onClick={() => setChoosing(null)}>
               Cancel
@@ -271,10 +267,9 @@ export function DayScreen() {
 
     </>,
     locked ? (
-      <p className="meta paper-title">Worn · counted</p>
+      undefined
     ) : outfit.day_type !== "none" ? (
       <>
-        <p className="meta paper-title">Admit one day</p>
         {/* Back and Another outfit change the screen straight away and save in order behind
             it, so they stay usable while an earlier change is still saving. */}
         <div className="day-actions">

@@ -30,9 +30,9 @@ export function CheckScreen() {
     return (
       <>
         <h1 className="screen-title">Weekly check</h1>
-        <p className="placeholder-body">There's nothing to check right now. The check opens on Sunday from 5pm.</p>
+        <p className="placeholder-body">Nothing to check. Opens Sunday 5pm.</p>
         <Link to="/" className="text-link">
-          Back to your week
+          Week
         </Link>
       </>
     );
@@ -57,8 +57,8 @@ export function CheckScreen() {
     return (
       <>
         <h1 className="screen-title">Weekly check</h1>
-        <p className="screen-subtitle">Step 1 of 2: what did you wear?</p>
-        <p className="hint">Untick anything you didn't wear.</p>
+        <p className="screen-subtitle">1/2 · Worn</p>
+        <p className="hint">Untick what you didn't wear.</p>
 
         {due.map((outfit) => {
           const ids = Object.values(slotsOf(outfit)).filter((id) => pieces.has(id));
@@ -106,13 +106,13 @@ export function CheckScreen() {
   return (
     <>
       <h1 className="screen-title">Weekly check</h1>
-      <p className="screen-subtitle">Step 2 of 2: what's been washed?</p>
+      <p className="screen-subtitle">2/2 · Washed</p>
 
       {laundry.length === 0 ? (
-        <p className="placeholder-body">Nothing is waiting to be washed.</p>
+        <p className="placeholder-body">Nothing to wash.</p>
       ) : (
         <fieldset className="check-day">
-          <legend className="hint">Tick what's been washed and is clean again.</legend>
+          <legend className="hint">Tick what's clean.</legend>
           <ul className="check-list">
             {laundry.map((piece) => (
               <li key={piece.id}>
@@ -140,7 +140,7 @@ export function CheckScreen() {
 
       <div className="button-row">
         <button type="button" className="primary-button is-dark" disabled={planning.working} onClick={() => void finish()}>
-          {planning.working ? "Saving and planning…" : "Finish and plan"}
+          {planning.working ? "Saving…" : "Finish"}
         </button>
         <button type="button" className="text-button" disabled={planning.working} onClick={() => setStep(1)}>
           Back

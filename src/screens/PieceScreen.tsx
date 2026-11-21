@@ -164,13 +164,12 @@ export function PieceScreen() {
               </li>
             ))}
           </ul>
-          <span className="swatches-label">Measured from the photo</span>
         </div>
       )}
 
       {piece.in_wash ? (
         <div className="note" role="status">
-          <p>In the wash. It stays out of your outfits until it's clean.</p>
+          <p>In the wash.</p>
           <button
             type="button"
             className="text-button is-strong"
@@ -184,9 +183,7 @@ export function PieceScreen() {
         piece.wears_before_wash !== null && (
           <div className="wash-row">
             <p className="hint">
-              {piece.wears_since_wash === 0
-                ? "Not worn since its last wash."
-                : `Worn ${piece.wears_since_wash} of ${piece.wears_before_wash} times since its last wash.`}
+              {piece.wears_since_wash}/{piece.wears_before_wash} wears
             </p>
             <button
               type="button"
@@ -194,7 +191,7 @@ export function PieceScreen() {
               disabled={planning.working}
               onClick={() => void planning.sendToWash(piece.id)}
             >
-              Send to the wash
+              Wash
             </button>
           </div>
         )
@@ -202,20 +199,20 @@ export function PieceScreen() {
 
       {!piece.reviewed && piece.label_status === "waiting" && (
         <p className="note" role="status">
-          The AI hasn't read this photo yet. You can fill it in yourself, or leave it and it'll be filled in for you.
+          Not read yet.
         </p>
       )}
       {!piece.reviewed && piece.label_status === "failed" && (
         <div className="note" role="status">
-          <p>The AI couldn't read this photo. Fill it in yourself, or try again.</p>
+          <p>Couldn't read.</p>
           <button type="button" className="text-button is-strong" disabled={pending !== null} onClick={handleReadAgain}>
-            {pending === "read" ? "Sending…" : "Try reading again"}
+            {pending === "read" ? "Sending…" : "Try again"}
           </button>
         </div>
       )}
       {!piece.reviewed && piece.label_status === "done" && (
         <p className="note" role="status">
-          The AI filled this in. Check it, change anything that's wrong, then save.
+          Check and save.
         </p>
       )}
 
@@ -256,11 +253,7 @@ export function PieceScreen() {
                 ))}
               </select>
             </label>
-            <p className="hint">
-              {matchType === "trousers"
-                ? "Pick its own trousers, like a native top's. The planner always puts the two together, and never with anything else."
-                : "Pick its own top, like a native top's trousers. The planner always puts the two together, and never with anything else."}
-            </p>
+            <p className="hint">Always worn together.</p>
           </div>
         )}
 
@@ -353,7 +346,7 @@ export function PieceScreen() {
           {pending === "save" ? "Saving…" : "Save"}
         </button>
         <button type="button" className="text-button is-danger" disabled={pending !== null} onClick={handleDelete}>
-          {pending === "delete" ? "Deleting…" : "Delete piece"}
+          {pending === "delete" ? "Deleting…" : "Delete"}
         </button>
       </form>
     </>

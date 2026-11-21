@@ -26,15 +26,13 @@ export function LaundryScreen() {
   return (
     <>
       <h1 className="screen-title">Laundry</h1>
-      <p className="screen-subtitle">{inWash.length === 1 ? "1 piece in the wash" : `${inWash.length} pieces in the wash`}</p>
+      <p className="screen-subtitle">{`${inWash.length} in the wash`}</p>
 
       {inWash.length === 0 ? (
-        <p className="placeholder-body">
-          Nothing's in the wash. Pieces land here once they've used up their wears, or when you send one from its page.
-        </p>
+        <p className="placeholder-body">Empty.</p>
       ) : (
         <>
-          <p className="hint">Tick what's clean again. It goes back into your outfits.</p>
+          <p className="hint">Tick what's clean.</p>
           <ul className="check-list">
             {inWash.map((piece) => (
               <li key={piece.id}>

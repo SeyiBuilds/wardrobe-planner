@@ -21,10 +21,7 @@ export function UsualWeekScreen() {
         ← Week
       </Link>
       <h1 className="screen-title">Usual week</h1>
-      <p className="placeholder-body">
-        The planner uses this for days it hasn't planned yet. Planned days keep their outfits; to change one, open that
-        day.
-      </p>
+      <p className="screen-subtitle">For days not yet planned</p>
 
       <form className="piece-form" onSubmit={handleSave}>
         {DAY_NAMES.map((name, index) => (

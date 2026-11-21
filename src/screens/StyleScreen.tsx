@@ -66,10 +66,7 @@ function QueueNote() {
   if (queue.state === "paused" && queue.reason === "allowance") {
     return (
       <div className="note" role="status">
-        <p>
-          The free AI allowance has run out for now. {pictures(waiting)} will be read the next time you open the app after
-          it resets.
-        </p>
+        <p>AI limit reached. {pictures(waiting)} will wait.</p>
         <button type="button" className="text-button is-strong" onClick={style.resumeReading}>
           Try now
         </button>
@@ -79,7 +76,7 @@ function QueueNote() {
   if (queue.state === "paused" && queue.reason === "unavailable") {
     return (
       <p className="note" role="status">
-        AI reading isn't connected yet. Your pictures are waiting and will be read once it is.
+        AI not connected. Pictures saved.
       </p>
     );
   }
@@ -95,7 +92,7 @@ function QueueNote() {
   }
   return (
     <p className="note" role="status">
-      Reading {pictures(waiting)} with AI…
+      Reading {pictures(waiting)}…
     </p>
   );
 }
@@ -165,7 +162,7 @@ export function StyleScreen() {
             disabled={busy}
             onChange={handleFiles}
           />
-          Choose pictures
+          Add pictures
         </label>
         {folderPicker && (
           <label className={busy ? "action-button is-quiet is-disabled" : "action-button is-quiet"}>
@@ -179,19 +176,15 @@ export function StyleScreen() {
                 if (input) input.webkitdirectory = true;
               }}
             />
-            Choose a folder
+            Add folder
           </label>
         )}
       </div>
-      <p className="hint">
-        Pick screenshots of outfits you like. Faces are blurred on your phone, and each picture is deleted once it's been
-        read. Only what was learned is kept.
-      </p>
-      <p className="hint">Crop to the outfit if you can. The AI ignores text, but busy screenshots read less well.</p>
+      <p className="hint">Outfits you like. Deleted after reading.</p>
 
       {style.unpacking && (
         <p className="note" role="status">
-          Opening your files…
+          Opening…
         </p>
       )}
       {style.adding && (
@@ -223,10 +216,7 @@ export function StyleScreen() {
 
       <h2 className="section-title style-heading">Your style</h2>
       {read.length === 0 ? (
-        <p className="placeholder-body">
-          Add a few pictures and your style shows up here. Around 10 for each kind of day gives the planner a clear
-          picture.
-        </p>
+        <p className="placeholder-body">No pictures yet.</p>
       ) : (
         <div className="style-cards">
           {kinds.map((occasion) => (
@@ -237,8 +227,7 @@ export function StyleScreen() {
 
       {read.length > 0 && (
         <>
-          <h2 className="section-title style-heading">How the planner uses it</h2>
-          <p className="hint">These follow your pictures unless you choose otherwise.</p>
+          <h2 className="section-title style-heading">Settings</h2>
           <div className="piece-form">
             {SETTINGS.map((setting) => (
               <label key={setting.key} className="form-field">
@@ -252,7 +241,7 @@ export function StyleScreen() {
                     })
                   }
                 >
-                  <option value="pictures">As my pictures show</option>
+                  <option value="pictures">Auto</option>
                   {setting.options.map(([value, label]) => (
                     <option key={value} value={value}>
                       {label}
@@ -299,12 +288,10 @@ export function StyleScreen() {
                       </label>
                     </>
                   ) : item.status === "waiting" ? (
-                    <p className="reading-text is-pending">Waiting to be read</p>
+                    <p className="reading-text is-pending">Waiting</p>
                   ) : (
                     <>
-                      <p className="reading-text is-pending">
-                        The AI couldn't find an outfit in this picture. Try again, or remove it.
-                      </p>
+                      <p className="reading-text is-pending">Couldn't read.</p>
                       <button
                         type="button"
                         className="text-button is-strong"

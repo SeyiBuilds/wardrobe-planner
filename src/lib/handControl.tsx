@@ -123,7 +123,7 @@ export function HandControlProvider({
     const timer = setInterval(
       () => {
         if (Date.now() - lastHand.current >= idleAfter) {
-          stop("Hand control turned off after a while without seeing a hand. Turn it on again when you need it.");
+          stop("Hand control off: no hand seen.");
         }
       },
       Math.min(1000, idleAfter),
@@ -173,11 +173,11 @@ export function HandControlProvider({
   const showing = status !== "off" && isDayPage(pathname);
   let message = "Starting the camera…";
   if (status === "starting" && loading?.step === "download") {
-    message = `Loading hand tracking: ${Math.round(loading.fraction * 100)}%`;
+    message = `Loading ${Math.round(loading.fraction * 100)}%`;
   } else if (status === "starting" && loading?.step === "setup") {
-    message = "Getting hand tracking ready…";
+    message = "Getting ready…";
   } else if (status === "on") {
-    message = flash ?? (thumbProgress > 0 ? "Keep holding…" : handSeen ? "I can see your hand" : "Show your hand to the camera");
+    message = flash ?? (thumbProgress > 0 ? "Hold…" : handSeen ? "Hand seen" : "Show your palm");
   }
 
   return (
@@ -194,8 +194,8 @@ export function HandControlProvider({
           )}
           <p className="hand-help">
             {status === "starting" && loading?.step === "download"
-              ? "It's only slow the first time. After that, your phone keeps it."
-              : "Show your open palm. Swipe left or right for days, up for another outfit, down to go back. Thumbs up when you've worn today's."}
+              ? "Slow only the first time."
+              : "← → day · ↑ another · ↓ back · thumb up: worn"}
           </p>
         </div>
         <button type="button" className="text-button is-strong" onClick={() => stop()}>

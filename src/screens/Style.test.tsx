@@ -63,16 +63,16 @@ describe("Style tab", () => {
   it("invites your first pictures and explains what happens to them", () => {
     setup();
 
-    expect(screen.getByLabelText("Choose pictures")).toHaveAttribute("accept", "image/*,.zip,application/zip");
-    expect(screen.getByText(/deleted once it's been read/)).toBeInTheDocument();
-    expect(screen.getByText(/Add a few pictures/)).toBeInTheDocument();
+    expect(screen.getByLabelText("Add pictures")).toHaveAttribute("accept", "image/*,.zip,application/zip");
+    expect(screen.getByText(/Deleted after reading/)).toBeInTheDocument();
+    expect(screen.getByText(/No pictures yet/)).toBeInTheDocument();
   });
 
   it("hands chosen pictures over to be read", async () => {
     const style = setup();
     const file = new File(["x"], "look.jpg", { type: "image/jpeg" });
 
-    await userEvent.upload(screen.getByLabelText("Choose pictures"), file);
+    await userEvent.upload(screen.getByLabelText("Add pictures"), file);
 
     expect(style.addPictures).toHaveBeenCalledWith([file]);
   });
@@ -117,8 +117,8 @@ describe("Style tab", () => {
       ],
     });
 
-    expect(screen.getByText("Waiting to be read")).toBeInTheDocument();
-    expect(screen.getByText(/couldn't find an outfit/)).toBeInTheDocument();
+    expect(screen.getByText("Waiting")).toBeInTheDocument();
+    expect(screen.getByText(/Couldn't read/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Try again" }));
 
     expect(style.readAgain).toHaveBeenCalledWith("f");
@@ -140,6 +140,6 @@ describe("Style tab", () => {
       queue: { state: "paused", reason: "allowance" },
     });
 
-    expect(screen.getByText(/free AI allowance has run out/)).toBeInTheDocument();
+    expect(screen.getByText(/AI limit reached/)).toBeInTheDocument();
   });
 });
