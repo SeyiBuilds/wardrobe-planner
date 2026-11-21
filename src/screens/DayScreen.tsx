@@ -11,6 +11,8 @@ import { addDays, dayName, parseDay, shortDate } from "../lib/week";
 
 type Direction = "next" | "previous";
 
+const MAIN_SLOTS = new Set<Slot>(["top", "trousers", "suit", "native_set"]);
+
 export function DayScreen() {
   const { day = "" } = useParams();
   const planning = usePlanning();
@@ -80,26 +82,37 @@ export function DayScreen() {
     if (swipe) goTo(swipe);
   }
 
-  const page = (content: ReactNode) => (
+  // The day is a ticket; what you can do with it sits on a tear-off stub underneath.
+  const page = (content: ReactNode, stub?: ReactNode) => (
     <div className="day-page" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
-      <Link to="/" className="back-link">
-        ← Week
-      </Link>
-      <h1 className="screen-title">{dayName(date)}</h1>
-      <p className="screen-subtitle">
-        {shortDate(date)}
-        {isToday && " · Today"}
-      </p>
-      {hands.status === "off" && (
-        <div className="hand-row">
-          <button type="button" className="action-button is-quiet" onClick={hands.start}>
-            Use hand control
-          </button>
-          <span className="hint">Or swipe left and right to change day.</span>
-        </div>
-      )}
+      <div className="tools">
+        <Link to="/" className="back-link">
+          ← Week
+        </Link>
+        {hands.status === "off" && (
+          <>
+            <button type="button" className="action-button is-quiet" onClick={hands.start}>
+              Use hand control
+            </button>
+            <span className="hint">Or swipe left and right to change day.</span>
+          </>
+        )}
+      </div>
       {hands.problem && <p className="note">{hands.problem}</p>}
-      {content}
+      <article className="ticket" aria-labelledby="day-title">
+        <p className="paper-head meta">
+          <span>Outfit ticket</span>
+          <span>
+            {shortDate(date)}
+            {isToday && " · Today"}
+          </span>
+        </p>
+        <h1 id="day-title" className="screen-title">
+          {dayName(date)}
+        </h1>
+        {content}
+      </article>
+      {stub && <div className="stub">{stub}</div>}
     </div>
   );
 
@@ -130,6 +143,52 @@ export function DayScreen() {
 
   async function choose(slot: Slot, id: string | null) {
     if (await planning.swap(day, slot, id)) setChoosing(null);
+  }
+
+  // Photos of the main pieces large, the extras smaller, then every piece as a numbered line.
+  const shown = slotsToShow(outfit);
+  const pieceIn = (slot: Slot) => (slots[slot] ? pieces.get(slots[slot]!) : undefined);
+  const main = shown.filter((slot) => MAIN_SLOTS.has(slot));
+  const extras = shown.filter((slot) => !MAIN_SLOTS.has(slot) && pieceIn(slot));
+  const canGoBack = planning.canGoBack(day);
+
+  function photo(slot: Slot) {
+    const piece = pieceIn(slot);
+    return piece ? (
+      <Thumb key={slot} piece={piece} src={wardrobe.links[piece.photo_path]} alt="" />
+    ) : (
+      <span key={slot} className="thumb is-empty" />
+    );
+  }
+
+  function slotItem(slot: Slot, index: number) {
+    const piece = pieceIn(slot);
+    const content = (
+      <>
+        <span className="slot-number">{String(index + 1).padStart(2, "0")}</span>
+        <span className="outfit-slot-label">{SLOT_LABELS[slot]}</span>
+        <span className="leader" aria-hidden="true" />
+        <span className="outfit-slot-name">{piece ? piece.name || "Unnamed piece" : "Empty"}</span>
+        {piece?.in_wash && <span className="badge">In the wash</span>}
+      </>
+    );
+    return (
+      <li key={slot}>
+        {locked ? (
+          <div className="outfit-slot">{content}</div>
+        ) : (
+          <button
+            type="button"
+            className="outfit-slot"
+            aria-label={`Change ${SLOT_LABELS[slot].toLowerCase()} (${piece ? piece.name || "unnamed piece" : "empty"})`}
+            aria-expanded={choosing === slot}
+            onClick={() => setChoosing(choosing === slot ? null : slot)}
+          >
+            {content}
+          </button>
+        )}
+      </li>
+    );
   }
 
   return page(
@@ -181,40 +240,17 @@ export function DayScreen() {
       {outfit.day_type === "none" ? (
         <p className="placeholder-body">No outfit planned for this day.</p>
       ) : (
-        <ul className="outfit-grid">
-          {slotsToShow(outfit).map((slot) => {
-            const piece = slots[slot] ? pieces.get(slots[slot]!) : undefined;
-            const content = (
-              <>
-                {piece ? (
-                  <Thumb piece={piece} src={wardrobe.links[piece.photo_path]} alt="" />
-                ) : (
-                  <span className="thumb is-empty" aria-hidden="true" />
-                )}
-                <span className="outfit-slot-label">{SLOT_LABELS[slot]}</span>
-                <span className="outfit-slot-name">{piece ? piece.name || "Unnamed piece" : "Empty"}</span>
-                {piece?.in_wash && <span className="badge">In the wash</span>}
-              </>
-            );
-            return (
-              <li key={slot}>
-                {locked ? (
-                  <div className="outfit-slot">{content}</div>
-                ) : (
-                  <button
-                    type="button"
-                    className="outfit-slot"
-                    aria-label={`Change ${SLOT_LABELS[slot].toLowerCase()} (${piece ? piece.name || "unnamed piece" : "empty"})`}
-                    aria-expanded={choosing === slot}
-                    onClick={() => setChoosing(choosing === slot ? null : slot)}
-                  >
-                    {content}
-                  </button>
-                )}
-              </li>
-            );
-          })}
-        </ul>
+        <>
+          <div className="ticket-photos" aria-hidden="true">
+            {main.map(photo)}
+          </div>
+          {extras.length > 0 && (
+            <div className="ticket-photos is-small" aria-hidden="true">
+              {extras.map(photo)}
+            </div>
+          )}
+          <ol className="ticket-items">{shown.map(slotItem)}</ol>
+        </>
       )}
 
       {choosing && !locked && (
@@ -232,29 +268,40 @@ export function DayScreen() {
         </section>
       )}
 
-      {canMarkWorn && (
-        <div className="button-row">
-          <button type="button" className="action-button" disabled={planning.working} onClick={() => planning.markWorn(day)}>
-            I wore this
-          </button>
-        </div>
-      )}
-
-      {!locked && outfit.day_type !== "none" && (
-        // Both change the screen straight away and save in order behind it, so they stay
-        // usable while an earlier change is still saving.
-        <div className="button-row">
-          {planning.canGoBack(day) && (
+    </>,
+    locked ? (
+      <p className="meta paper-title">Worn · counted</p>
+    ) : outfit.day_type !== "none" ? (
+      <>
+        <p className="meta paper-title">Admit one day</p>
+        {/* Back and Another outfit change the screen straight away and save in order behind
+            it, so they stay usable while an earlier change is still saving. */}
+        <div className="day-actions">
+          {canMarkWorn && (
+            <button
+              type="button"
+              className="action-button is-wide"
+              disabled={planning.working}
+              onClick={() => planning.markWorn(day)}
+            >
+              I wore this
+            </button>
+          )}
+          {canGoBack && (
             <button type="button" className="action-button is-quiet" onClick={() => void planning.previousOutfit(day)}>
               Back
             </button>
           )}
-          <button type="button" className="action-button is-quiet" onClick={() => void planning.anotherOutfit(day)}>
+          <button
+            type="button"
+            className={canGoBack ? "action-button is-quiet" : "action-button is-quiet is-wide"}
+            onClick={() => void planning.anotherOutfit(day)}
+          >
             Another outfit
           </button>
         </div>
-      )}
-    </>,
+      </>
+    ) : undefined,
   );
 }
 

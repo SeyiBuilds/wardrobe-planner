@@ -1,19 +1,40 @@
+/* Receipt and ticket: printed lines on natural paper, a fine serif for the big words.
+   Every colour lives here, so the look can be swapped by changing these tokens alone.
+   Dark mode follows the phone. */
 :root {
-  /* Ink and the cover screens: indigo dye. */
-  --indigo: #18213a;
-  /* A neutral grey ground, so the colours in clothing photos read true. */
-  --ground: #e9eaeb;
-  --cloth: #f7f7f7;
-  --slate: #4b5568;
-  /* Contrast stitching: the one accent, used for what is active. */
-  --stitch: #e0a13a;
-  --stitch-deep: #8f5c0c;
-  --alert: #ffb4a8;
+  /* The table the receipts lie on, and the receipts themselves. */
+  --page: #ece6da;
+  --paper: #faf7f1;
+  /* Behind clothing photos, so pale pieces still show. */
+  --photo-ground: #e6e0d4;
+  --ink: #2b2824;
+  --ink-soft: #6b645b;
+  /* Dotted leaders and dashed tear lines. */
+  --rule: #8a847a;
+  --rule-soft: rgb(43 40 36 / 14%);
+  /* The one accent: today, what's active, and anything that needs a look. */
+  --clay: #9c5a3c;
+  --danger: #a23b2a;
 
-  --gutter: 24px;
-  --display-width: 62%;
+  --serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --gutter: 16px;
 
-  color-scheme: light;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1a1816;
+    --paper: #24211e;
+    --photo-ground: #2e2a26;
+    --ink: #ece6da;
+    --ink-soft: #a69e92;
+    --rule: #7d766c;
+    --rule-soft: rgb(236 230 218 / 14%);
+    --clay: #d99a74;
+    --danger: #ef8f7b;
+  }
 }
 
 * {
@@ -26,17 +47,18 @@ html {
 
 body {
   margin: 0;
-  background: var(--ground);
-  color: var(--indigo);
-  font-family: "Archivo", system-ui, sans-serif;
-  font-size: 1rem;
-  line-height: 1.45;
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.875rem;
+  line-height: 1.55;
   /* Long words, such as photo file names, wrap instead of running off the screen. */
   overflow-wrap: break-word;
 }
 
 h1,
 h2,
+h3,
 p,
 ol {
   margin: 0;
@@ -44,18 +66,155 @@ ol {
 }
 
 button,
-input {
+input,
+select {
   font: inherit;
 }
 
 :focus-visible {
-  outline: 2px solid var(--stitch-deep);
+  outline: 2px solid var(--clay);
   outline-offset: 2px;
 }
 
 .loading {
   min-height: 100dvh;
-  background: var(--indigo);
+  background: var(--page);
+}
+
+/* Printed details: small capitals with a little air between the letters. */
+.meta,
+.form-label,
+.field-label,
+.outfit-slot-label,
+.back-link,
+.day-kind,
+.day-name,
+.piece-number,
+.piece-state {
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* A line of a receipt: label, dotted leader, value. */
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 6px;
+}
+
+.leader {
+  flex: 1 1 24px;
+  min-width: 24px;
+  border-bottom: 1px dotted var(--rule);
+  transform: translateY(-4px);
+}
+
+/* Paper */
+
+.receipt,
+.ticket,
+.stub {
+  position: relative;
+  margin: 0 calc(var(--gutter) * -0.25);
+  padding: 22px 18px;
+  background: var(--paper);
+}
+
+/* A receipt ends in a torn, zig-zag edge. */
+.receipt {
+  margin-bottom: 26px;
+}
+
+.receipt::after {
+  position: absolute;
+  right: 0;
+  bottom: -8px;
+  left: 0;
+  height: 8px;
+  background:
+    linear-gradient(135deg, var(--paper) 50%, transparent 50%) 0 0 / 16px 16px repeat-x,
+    linear-gradient(225deg, var(--paper) 50%, transparent 50%) 0 0 / 16px 16px repeat-x;
+  content: "";
+}
+
+/* A ticket's stub tears off along a perforated line, with a notch on each side. */
+.ticket {
+  padding-bottom: 26px;
+}
+
+.stub {
+  margin-bottom: 26px;
+  padding-top: 20px;
+}
+
+.stub::before {
+  position: absolute;
+  top: 0;
+  right: 18px;
+  left: 18px;
+  border-top: 1px dashed var(--rule);
+  content: "";
+}
+
+.stub::after {
+  position: absolute;
+  top: -9px;
+  right: -9px;
+  left: -9px;
+  height: 18px;
+  background:
+    radial-gradient(circle at 9px 9px, var(--page) 8px, transparent 8.5px) left top / 18px 18px no-repeat,
+    radial-gradient(circle at 9px 9px, var(--page) 8px, transparent 8.5px) right top / 18px 18px no-repeat;
+  content: "";
+  pointer-events: none;
+}
+
+.paper-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 12px;
+  color: var(--ink-soft);
+}
+
+.paper-head + .paper-head {
+  margin-top: 2px;
+}
+
+.paper-title {
+  text-align: center;
+}
+
+.tear {
+  margin: 16px 0;
+  border: 0;
+  border-top: 1px dashed var(--rule);
+}
+
+/* A decorative barcode at the foot of a receipt. */
+.barcode {
+  display: block;
+  height: 34px;
+  margin: 20px 0 8px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--ink) 0 2px,
+    transparent 2px 4px,
+    var(--ink) 4px 5px,
+    transparent 5px 8px,
+    var(--ink) 8px 11px,
+    transparent 11px 12px,
+    var(--ink) 12px 13px,
+    transparent 13px 17px
+  );
+  opacity: 0.85;
+}
+
+.paper-foot {
+  color: var(--ink-soft);
+  text-align: center;
 }
 
 /* Cover screens: sign in and setup */
@@ -64,35 +223,30 @@ input {
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
-  padding: 0 var(--gutter) calc(var(--gutter) + env(safe-area-inset-bottom));
-  background: var(--indigo);
-  color: var(--cloth);
+  padding: calc(28px + env(safe-area-inset-top)) var(--gutter) calc(var(--gutter) + env(safe-area-inset-bottom));
+  background: var(--page);
+  color: var(--ink);
   overflow: hidden;
-}
-
-.cover :focus-visible {
-  outline-color: var(--stitch);
 }
 
 .cover-rail {
   display: block;
   width: 100%;
   max-width: 375px;
-  margin-top: env(safe-area-inset-top);
-  margin-bottom: 28px;
+  margin-bottom: 12px;
   overflow: visible;
 }
 
 .cover-rail-bar {
-  stroke: var(--cloth);
-  stroke-width: 1.5;
-  opacity: 0.5;
+  stroke: var(--rule);
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
 }
 
 .cover-hanger {
   fill: none;
-  stroke: var(--stitch);
-  stroke-width: 0.9;
+  stroke: var(--clay);
+  stroke-width: 0.8;
   stroke-linecap: round;
   stroke-linejoin: round;
   transform-box: fill-box;
@@ -125,24 +279,27 @@ input {
 }
 
 .cover-title {
-  font-size: clamp(5.5rem, 29vw, 8rem);
-  font-stretch: var(--display-width);
-  font-weight: 500;
+  font-family: var(--serif);
+  font-size: clamp(4.75rem, 25vw, 7.5rem);
+  font-weight: 400;
   line-height: 0.9;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
 }
 
 .cover-line {
-  margin-top: 16px;
-  font-size: 1.125rem;
+  margin-top: 12px;
+  font-family: var(--serif);
+  font-size: 1.375rem;
+  font-style: italic;
+  line-height: 1.2;
 }
 
 .cover-note {
   margin-top: 12px;
-  color: var(--ground);
-  opacity: 0.8;
+  color: var(--ink-soft);
 }
 
+/* The sign-in form is a ticket of its own. */
 .login-form {
   display: flex;
   flex-direction: column;
@@ -150,75 +307,89 @@ input {
   width: 100%;
   max-width: 420px;
   margin-top: auto;
-  padding-top: 48px;
+  padding: 22px 18px 24px;
+  background: var(--paper);
 }
 
 .field {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
 }
 
 .field-label {
-  font-size: 0.875rem;
+  color: var(--ink-soft);
 }
 
 .field input {
   width: 100%;
-  min-height: 48px;
+  min-height: 46px;
   padding: 8px 0;
   border: 0;
-  border-bottom: 1px solid rgb(247 247 247 / 55%);
+  border-bottom: 1px dashed var(--rule);
   border-radius: 0;
   background: transparent;
-  color: var(--cloth);
+  color: var(--ink);
   /* 16px or larger stops phones zooming in on focus. */
-  font-size: 1.0625rem;
+  font-size: 1rem;
+}
+
+.field input:focus {
+  border-bottom-style: solid;
+  border-bottom-color: var(--ink);
+  outline: none;
 }
 
 .field input:-webkit-autofill {
-  -webkit-text-fill-color: var(--cloth);
-  box-shadow: 0 0 0 100px var(--indigo) inset;
-  caret-color: var(--cloth);
+  -webkit-text-fill-color: var(--ink);
+  box-shadow: 0 0 0 100px var(--paper) inset;
+  caret-color: var(--ink);
 }
 
 .login-message {
-  color: var(--alert);
+  color: var(--danger);
 }
 
-.primary-button {
-  min-height: 52px;
-  border: 0;
-  border-radius: 2px;
-  background: var(--cloth);
-  color: var(--indigo);
-  font-weight: 600;
+/* Buttons */
+
+.primary-button,
+.action-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 18px;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   cursor: pointer;
 }
 
-.primary-button:disabled {
-  opacity: 0.7;
+.action-button {
+  position: relative;
+}
+
+.action-button.is-quiet {
+  background: transparent;
+  color: var(--ink);
+}
+
+.primary-button:disabled,
+.action-button:disabled,
+.action-button.is-disabled {
+  opacity: 0.55;
   cursor: progress;
 }
 
-/* App shell */
-
-.shell {
-  display: grid;
-  /* One column that never grows past the screen. Without it, a wide row such as the
-     type filters stretched the whole page sideways on phones. */
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto 1fr auto;
-  width: 100%;
-  max-width: 560px;
-  min-height: 100dvh;
-  margin: 0 auto;
-}
-
-.shell-header {
-  display: flex;
-  justify-content: flex-end;
-  padding: calc(12px + env(safe-area-inset-top)) var(--gutter) 0;
+.action-button:focus-within {
+  outline: 2px solid var(--clay);
+  outline-offset: 2px;
 }
 
 .text-button {
@@ -226,210 +397,27 @@ input {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--slate);
-  font-size: 0.9375rem;
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+  letter-spacing: 0.04em;
   cursor: pointer;
 }
 
-.shell-main {
-  padding: 0 var(--gutter) 40px;
+.text-button.is-strong {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
 }
 
-.tabs {
-  position: sticky;
-  bottom: 0;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  padding-bottom: env(safe-area-inset-bottom);
-  background: var(--cloth);
+.text-button.is-danger {
+  color: var(--danger);
 }
 
-.tab {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 56px;
-  border-top: 2px solid transparent;
-  color: var(--slate);
-  font-size: 0.9375rem;
-  text-decoration: none;
-}
-
-.tab.active {
-  border-top: 2px dashed var(--stitch-deep);
-  color: var(--indigo);
-  font-weight: 600;
-}
-
-.tab:focus-visible {
-  outline-offset: -4px;
-}
-
-/* Screens */
-
-.screen-title {
-  font-size: clamp(4rem, 20vw, 5.5rem);
-  font-stretch: var(--display-width);
-  font-weight: 500;
-  line-height: 0.95;
-  letter-spacing: -0.015em;
-}
-
-.screen-subtitle {
-  margin-top: 8px;
-  color: var(--slate);
-  font-size: 1.0625rem;
-}
-
-.screen-note {
-  margin-top: 16px;
-  color: var(--slate);
-}
-
-.placeholder-body {
-  max-width: 28em;
-  margin-top: 16px;
-  font-size: 1.125rem;
-}
-
-/* The week's rail of hangers */
-
-.week-rail {
-  display: block;
-  width: 100%;
-  margin-top: 28px;
-  overflow: visible;
-}
-
-.week-rail-bar {
-  stroke: var(--indigo);
-  stroke-width: 1.5;
-}
-
-.week-rail-hanger {
-  fill: none;
-  stroke: var(--slate);
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.week-rail-letter {
-  fill: var(--slate);
-  font-size: 13px;
-}
-
-.is-today .week-rail-hanger {
-  stroke: var(--stitch-deep);
-  stroke-width: 2;
-}
-
-.is-today .week-rail-letter {
-  fill: var(--stitch-deep);
-  font-weight: 700;
-}
-
-/* Days */
-
-.days {
-  margin-top: 28px;
-  list-style: none;
-}
-
-.day {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 14px 0;
-  border-top: 1px solid rgb(24 33 58 / 18%);
-  color: var(--indigo);
-  text-decoration: none;
-}
-
-.day-text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.day-name {
-  font-size: 2.5rem;
-  font-stretch: var(--display-width);
-  font-weight: 500;
-  line-height: 1;
-}
-
-.day-date {
-  margin-top: 4px;
-  color: var(--slate);
-  font-size: 0.9375rem;
-}
-
-.day-kind {
-  color: var(--slate);
-  font-size: 0.875rem;
-  font-weight: 600;
-}
-
-/* The day's main pieces, side by side. */
-.outfit-strip {
-  display: flex;
-  flex: none;
-  gap: 4px;
-}
-
-.outfit-strip .thumb {
-  width: 40px;
-}
-
-.day-today {
-  color: var(--stitch-deep);
-  font-weight: 700;
-}
-
-.day-slot {
-  flex: none;
-  width: 64px;
-  height: 64px;
-  border: 1.5px dashed rgb(24 33 58 / 40%);
-  border-radius: 2px;
-}
-
-.day.is-today .day-slot {
-  border-color: var(--stitch-deep);
-}
-
-/* Shared controls */
-
-.action-button {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 48px;
-  padding: 0 18px;
-  border: 1.5px solid var(--indigo);
-  border-radius: 2px;
-  background: var(--indigo);
-  color: var(--cloth);
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.action-button.is-quiet {
-  background: transparent;
-  color: var(--indigo);
-}
-
-.action-button.is-disabled {
+.text-button:disabled {
   opacity: 0.5;
   cursor: progress;
-}
-
-.action-button:focus-within {
-  outline: 2px solid var(--stitch-deep);
-  outline-offset: 2px;
 }
 
 /* Hidden but still reachable by keyboard, through its label. */
@@ -441,37 +429,159 @@ input {
   pointer-events: none;
 }
 
-.text-button.is-strong {
-  color: var(--indigo);
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 22px;
 }
 
-.text-button.is-danger {
-  color: #9c2a1c;
+.button-row .primary-button {
+  flex: 1 1 200px;
 }
 
-.text-button:disabled {
-  opacity: 0.5;
-  cursor: progress;
+/* App shell */
+
+.shell {
+  display: grid;
+  /* One column that never grows past the screen. Without it, a wide row such as the
+     type filters stretched the whole page sideways on phones. */
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  width: 100%;
+  max-width: 520px;
+  min-height: 100dvh;
+  margin: 0 auto;
 }
 
-.primary-button.is-dark {
-  background: var(--indigo);
-  color: var(--cloth);
+.shell-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: env(safe-area-inset-top) var(--gutter) 0;
+}
+
+.masthead {
+  font-family: var(--serif);
+  font-size: 1.375rem;
+  font-style: italic;
+}
+
+.shell-main {
+  padding: 4px var(--gutter) 40px;
+}
+
+.tabs {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1px dashed var(--rule);
+  background: var(--page);
+}
+
+.tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 60px;
+  color: var(--ink-soft);
+  font-size: 0.625rem;
+  letter-spacing: 0.1em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.tab-icon {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tab.active {
+  color: var(--ink);
+}
+
+.tab.active .tab-icon {
+  stroke: var(--clay);
+}
+
+.tab:focus-visible {
+  outline-offset: -4px;
+}
+
+/* Screens */
+
+.screen-title {
+  margin-top: 14px;
+  font-family: var(--serif);
+  font-size: clamp(3.25rem, 16vw, 4.5rem);
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: -0.015em;
+}
+
+.paper-head + .screen-title,
+.back-link + .screen-title {
+  margin-top: 10px;
+}
+
+.screen-subtitle {
+  margin-top: 6px;
+  color: var(--ink-soft);
+  font-family: var(--serif);
+  font-size: 1.25rem;
+  font-style: italic;
+  line-height: 1.2;
+}
+
+.screen-note {
+  margin-top: 14px;
+  color: var(--ink-soft);
+}
+
+.placeholder-body {
+  max-width: 28em;
+  margin-top: 14px;
+  font-family: var(--serif);
+  font-size: 1.3125rem;
+  line-height: 1.25;
+}
+
+.section-title {
+  padding: 0;
+  font-family: var(--serif);
+  font-size: 1.75rem;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink-soft);
+  text-decoration: none;
 }
 
 .note {
   margin-top: 16px;
   padding: 12px 14px;
-  border-left: 2px dashed var(--stitch-deep);
-  background: var(--cloth);
-  color: var(--indigo);
+  border: 1px dashed var(--rule);
+  background: var(--paper);
+  color: var(--ink);
 }
 
 .note.is-alert {
-  border-left-color: #9c2a1c;
+  border-color: var(--danger);
 }
 
 .note ul {
@@ -484,63 +594,378 @@ input {
   margin-top: 4px;
 }
 
-.hint {
-  margin-top: 10px;
-  color: var(--slate);
-  font-size: 0.9375rem;
+.note .action-button {
+  margin-top: 12px;
 }
 
-.back-link {
+.hint {
+  margin-top: 10px;
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+}
+
+.text-link {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  color: var(--slate);
+  margin-top: 8px;
+  color: var(--ink);
+  font-size: 0.8125rem;
+  letter-spacing: 0.04em;
+  text-decoration-style: dotted;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+/* The week: one receipt, a printed line per day */
+
+.week-notices {
+  margin-bottom: 18px;
+}
+
+.days {
+  margin-top: 16px;
+  border-top: 1px dashed var(--rule);
+  list-style: none;
+}
+
+.day {
+  display: block;
+  padding: 12px 0 14px;
+  border-bottom: 1px dashed var(--rule-soft);
+  color: var(--ink);
   text-decoration: none;
 }
 
-/* Wardrobe */
+.day-name {
+  font-weight: 500;
+}
+
+.day-date {
+  color: var(--ink-soft);
+}
+
+.day.is-today .day-name,
+.day-today {
+  color: var(--clay);
+}
+
+.day .outfit-strip {
+  margin-top: 8px;
+}
+
+/* An unplanned day already says so; no empty box needed. */
+.day-slot {
+  display: none;
+}
+
+.totals {
+  margin-top: 14px;
+}
+
+/* A day's main pieces, side by side. */
+.outfit-strip {
+  display: flex;
+  gap: 6px;
+}
+
+.outfit-strip .thumb {
+  width: 46px;
+}
+
+/* Photos */
+
+.thumb {
+  display: block;
+  flex: none;
+  width: 46px;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: var(--photo-ground);
+}
+
+.thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.thumb.is-empty {
+  border: 1px dashed var(--rule);
+  background: transparent;
+}
+
+/* One day: a ticket with a tear-off stub */
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 14px;
+  margin-bottom: 12px;
+}
+
+.tools .action-button {
+  min-height: 38px;
+  padding: 0 12px;
+  font-size: 0.6875rem;
+}
+
+.tools .hint {
+  flex-basis: 100%;
+  margin-top: 0;
+}
+
+/* Two classes, so it wins over .form-field's own margin further down. */
+.form-field.day-kind-field {
+  margin-top: 16px;
+}
+
+/* Why a day's outfit suits you: a quiet quote. */
+.why-line {
+  margin: 18px 0 0;
+  font-family: var(--serif);
+  font-size: 1.375rem;
+  font-style: italic;
+  line-height: 1.2;
+}
+
+.why-line::before {
+  content: "“";
+}
+
+.why-line::after {
+  content: "”";
+}
+
+.ticket-photos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.ticket-photos .thumb {
+  width: 100%;
+}
+
+.ticket-photos.is-small {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 8px;
+}
+
+/* A suit or native set fills the row on its own. */
+.ticket-photos > .thumb:only-child {
+  grid-column: 1 / -1;
+  aspect-ratio: 4 / 3;
+}
+
+.ticket-items {
+  margin: 18px 0 0;
+  padding: 0;
+  border-top: 1px dashed var(--rule);
+  list-style: none;
+}
+
+.outfit-slot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 6px;
+  width: 100%;
+  min-height: 46px;
+  padding: 12px 0;
+  border: 0;
+  border-bottom: 1px dashed var(--rule-soft);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+}
+
+button.outfit-slot {
+  cursor: pointer;
+}
+
+.outfit-slot[aria-expanded="true"] {
+  color: var(--clay);
+}
+
+.slot-number {
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+}
+
+.outfit-slot-name {
+  text-align: right;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 0.8125rem;
+}
+
+.badge {
+  flex-basis: 100%;
+  color: var(--danger);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-align: right;
+  text-transform: uppercase;
+}
+
+.stub .paper-title {
+  margin-bottom: 12px;
+}
+
+.day-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.day-actions .action-button {
+  width: 100%;
+}
+
+.day-actions .is-wide {
+  grid-column: 1 / -1;
+}
+
+.choices-panel {
+  margin-top: 18px;
+  padding: 14px;
+  border: 1px dashed var(--rule);
+}
+
+.choice-list,
+.check-list {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.choice-row,
+.check-piece {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 64px;
+  padding: 8px 0;
+  border: 0;
+  border-bottom: 1px dashed var(--rule-soft);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.choice-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.choice-name {
+  font-family: var(--serif);
+  font-size: 1.1875rem;
+  line-height: 1.15;
+}
+
+.choice-note {
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+}
+
+.choice-note.is-clash {
+  color: var(--clay);
+}
+
+/* Weekly check and laundry */
+
+.check-day {
+  min-width: 0;
+  margin: 24px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.check-day legend {
+  padding: 0;
+}
+
+.check-piece input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  accent-color: var(--ink);
+}
+
+.wash-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-top: 12px;
+  padding: 8px 0;
+  border-top: 1px dashed var(--rule-soft);
+  border-bottom: 1px dashed var(--rule-soft);
+}
+
+.wash-row .hint {
+  margin: 0;
+}
+
+/* Wardrobe: a numbered catalogue */
 
 .add-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 24px;
+  gap: 8px;
+  margin-top: 20px;
 }
 
 .filters {
   display: flex;
-  gap: 8px;
+  gap: 18px;
   margin: 24px calc(var(--gutter) * -1) 0;
-  padding: 0 var(--gutter) 4px;
+  padding: 0 var(--gutter);
+  border-bottom: 1px solid var(--ink);
   overflow-x: auto;
   scrollbar-width: none;
 }
 
 .filter {
   flex: none;
-  min-height: 40px;
-  padding: 0 14px;
-  border: 1px solid rgb(24 33 58 / 25%);
-  border-radius: 999px;
+  min-height: 42px;
+  padding: 0 0 2px;
+  border: 0;
+  border-bottom: 2px solid transparent;
   background: transparent;
-  color: var(--indigo);
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   cursor: pointer;
 }
 
 .filter[aria-pressed="true"] {
-  border-color: var(--indigo);
-  background: var(--indigo);
-  color: var(--cloth);
+  border-bottom-color: var(--clay);
+  color: var(--ink);
 }
 
 .filter-count {
-  opacity: 0.65;
+  margin-left: 2px;
+  color: var(--ink-soft);
 }
 
 .pieces {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px 14px;
+  gap: 24px 12px;
   margin: 20px 0 0;
   padding: 0;
   list-style: none;
@@ -549,17 +974,17 @@ input {
 .piece {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  color: var(--indigo);
+  gap: 1px;
+  color: var(--ink);
   text-decoration: none;
 }
 
 .piece-photo {
   display: block;
   aspect-ratio: 4 / 5;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
   overflow: hidden;
-  background: var(--cloth);
+  background: var(--paper);
 }
 
 .piece-photo img {
@@ -569,19 +994,23 @@ input {
   object-fit: cover;
 }
 
+.piece-number {
+  color: var(--ink-soft);
+}
+
 .piece-name {
-  font-weight: 600;
-  line-height: 1.25;
+  font-family: var(--serif);
+  font-size: 1.1875rem;
+  line-height: 1.1;
 }
 
 .piece-state {
-  color: var(--slate);
-  font-size: 0.875rem;
+  color: var(--ink-soft);
+  font-size: 0.6875rem;
 }
 
 .piece-state.is-pending {
-  color: var(--stitch-deep);
-  font-weight: 600;
+  color: var(--clay);
 }
 
 /* One piece */
@@ -591,7 +1020,7 @@ input {
   aspect-ratio: 4 / 5;
   max-height: 60dvh;
   overflow: hidden;
-  background: var(--cloth);
+  background: var(--paper);
 }
 
 .piece-detail-photo img {
@@ -618,14 +1047,14 @@ input {
 
 .swatch {
   display: block;
-  width: 28px;
-  height: 28px;
-  border: 1px solid rgb(24 33 58 / 20%);
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--rule-soft);
 }
 
 .swatches-label {
-  color: var(--slate);
-  font-size: 0.875rem;
+  color: var(--ink-soft);
+  font-size: 0.75rem;
 }
 
 .piece-form {
@@ -638,7 +1067,7 @@ input {
 .form-field {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 2px;
   min-width: 0;
   margin: 0;
   padding: 0;
@@ -647,21 +1076,33 @@ input {
 
 .form-label {
   padding: 0;
-  color: var(--slate);
-  font-size: 0.875rem;
-  font-weight: 600;
+  color: var(--ink-soft);
 }
 
+/* Fields are a dashed line, like a form printed on a ticket. */
 .form-field input[type="text"],
 .form-field select {
   width: 100%;
-  min-height: 48px;
-  padding: 8px 12px;
-  border: 1px solid rgb(24 33 58 / 30%);
-  border-radius: 2px;
-  background: var(--cloth);
-  color: var(--indigo);
-  font-size: 1.0625rem;
+  min-height: 46px;
+  padding: 8px 0;
+  border: 0;
+  border-bottom: 1px dashed var(--rule);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 1rem;
+}
+
+.form-field input[type="text"]:focus,
+.form-field select:focus {
+  border-bottom-style: solid;
+  border-bottom-color: var(--ink);
+  outline: none;
+}
+
+.form-field select option {
+  background: var(--paper);
+  color: var(--ink);
 }
 
 .choices {
@@ -674,221 +1115,21 @@ input {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 44px;
-  padding: 0 14px;
-  border: 1px solid rgb(24 33 58 / 25%);
-  border-radius: 2px;
-  background: var(--cloth);
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px dashed var(--rule);
+  font-size: 0.8125rem;
   cursor: pointer;
 }
 
 .choice:has(input:checked) {
-  border-color: var(--indigo);
-  box-shadow: inset 0 0 0 1px var(--indigo);
-  font-weight: 600;
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: var(--paper);
 }
 
 .choice input {
-  accent-color: var(--indigo);
-}
-
-/* Planner */
-
-.thumb {
-  display: block;
-  flex: none;
-  width: 48px;
-  aspect-ratio: 4 / 5;
-  overflow: hidden;
-  background: var(--cloth);
-}
-
-.thumb img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.thumb.is-empty {
-  border: 1.5px dashed rgb(24 33 58 / 40%);
-  background: transparent;
-}
-
-.note .action-button {
-  margin-top: 10px;
-}
-
-.text-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  margin-top: 16px;
-  color: var(--indigo);
-  font-weight: 600;
-  text-underline-offset: 3px;
-}
-
-.button-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  margin-top: 24px;
-}
-
-.button-row .primary-button {
-  flex: 1 1 200px;
-}
-
-.section-title {
-  padding: 0;
-  font-size: 1.25rem;
-  font-weight: 600;
-}
-
-.day-kind-field {
-  margin-top: 20px;
-}
-
-/* One day's outfit, two pieces to a row on a phone. */
-.outfit-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px 14px;
-  margin: 24px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.outfit-slot {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--indigo);
-  font: inherit;
-  text-align: left;
-}
-
-button.outfit-slot {
-  cursor: pointer;
-}
-
-.outfit-slot .thumb {
-  width: 100%;
-  margin-bottom: 6px;
-}
-
-.outfit-slot[aria-expanded="true"] .thumb {
-  outline: 2px dashed var(--stitch-deep);
-  outline-offset: 3px;
-}
-
-.outfit-slot-label {
-  color: var(--slate);
-  font-size: 0.875rem;
-}
-
-.outfit-slot-name {
-  font-weight: 600;
-  line-height: 1.25;
-}
-
-.badge {
-  align-self: flex-start;
-  margin-top: 2px;
-  color: #9c2a1c;
-  font-size: 0.8125rem;
-  font-weight: 600;
-}
-
-.choices-panel {
-  margin-top: 24px;
-  padding: 16px;
-  background: var(--cloth);
-}
-
-.choice-list,
-.check-list {
-  margin: 12px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.choice-row,
-.check-piece {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  min-height: 64px;
-  padding: 6px 0;
-  border: 0;
-  border-bottom: 1px solid rgb(24 33 58 / 12%);
-  background: none;
-  color: var(--indigo);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.choice-text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.choice-name {
-  font-weight: 600;
-}
-
-.choice-note {
-  color: var(--slate);
-  font-size: 0.875rem;
-}
-
-.choice-note.is-clash {
-  color: var(--stitch-deep);
-}
-
-.check-day {
-  min-width: 0;
-  margin: 24px 0 0;
-  padding: 0;
-  border: 0;
-}
-
-.check-piece input {
-  flex: none;
-  width: 22px;
-  height: 22px;
-  accent-color: var(--indigo);
-}
-
-.wash-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px 16px;
-  margin-top: 12px;
-}
-
-.wash-row .hint {
-  margin: 0;
-}
-
-/* Why a day's outfit suits you: one quiet line, not a warning. */
-.why-line {
-  margin-top: 16px;
-  padding-left: 12px;
-  border-left: 2px solid var(--stitch);
-  color: var(--slate);
-  font-style: italic;
+  accent-color: var(--clay);
 }
 
 /* Style */
@@ -907,8 +1148,8 @@ button.outfit-slot {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 14px 16px;
-  background: var(--cloth);
+  padding: 16px 16px 18px;
+  background: var(--paper);
 }
 
 .style-card .hint {
@@ -916,13 +1157,15 @@ button.outfit-slot {
 }
 
 .style-card-title {
-  font-size: 1.125rem;
-  font-weight: 600;
+  font-family: var(--serif);
+  font-size: 1.625rem;
+  font-weight: 400;
+  line-height: 1.05;
 }
 
 .style-card-count {
-  color: var(--slate);
-  font-weight: 400;
+  color: var(--ink-soft);
+  font-style: italic;
 }
 
 .swatch-row {
@@ -935,7 +1178,7 @@ button.outfit-slot {
 }
 
 .reading-list {
-  margin: 12px 0 0;
+  margin: 10px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -946,7 +1189,7 @@ button.outfit-slot {
   align-items: flex-start;
   gap: 8px;
   padding: 14px 0;
-  border-top: 1px solid rgb(24 33 58 / 18%);
+  border-top: 1px dashed var(--rule);
 }
 
 .reading .form-field {
@@ -954,31 +1197,21 @@ button.outfit-slot {
 }
 
 .reading-text {
-  font-weight: 600;
+  font-family: var(--serif);
+  font-size: 1.1875rem;
+  line-height: 1.15;
 }
 
 .reading-text.is-pending {
-  color: var(--stitch-deep);
+  color: var(--clay);
+  font-style: italic;
 }
 
-/* Hand control */
+/* Hand control: floats just above the tabs while the camera is on. */
 
-.hand-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 14px;
-  margin-top: 12px;
-}
-
-.hand-row .hint {
-  margin-top: 0;
-}
-
-/* Floats just above the tabs while the camera is on. */
 .hand-bar {
   position: fixed;
-  bottom: calc(64px + env(safe-area-inset-bottom));
+  bottom: calc(68px + env(safe-area-inset-bottom));
   left: 50%;
   z-index: 10;
   display: grid;
@@ -987,11 +1220,10 @@ button.outfit-slot {
     "preview text"
     "preview off";
   column-gap: 12px;
-  width: calc(min(560px, 100%) - 32px);
+  width: calc(min(520px, 100%) - 24px);
   padding: 10px 12px;
-  border: 1.5px dashed var(--stitch-deep);
-  background: var(--cloth);
-  box-shadow: 0 6px 18px rgb(24 33 58 / 18%);
+  border: 1px solid var(--ink);
+  background: var(--paper);
   transform: translateX(-50%);
 }
 
@@ -1004,8 +1236,7 @@ button.outfit-slot {
   grid-area: preview;
   width: 64px;
   height: 86px;
-  border-radius: 2px;
-  background: var(--indigo);
+  background: var(--ink);
   object-fit: cover;
   transform: scaleX(-1);
 }
@@ -1016,7 +1247,9 @@ button.outfit-slot {
 }
 
 .hand-status {
-  font-weight: 600;
+  font-family: var(--serif);
+  font-size: 1.1875rem;
+  line-height: 1.15;
 }
 
 .hand-progress {
@@ -1024,14 +1257,14 @@ button.outfit-slot {
   width: 100%;
   height: 6px;
   margin-top: 4px;
-  accent-color: var(--stitch-deep);
+  accent-color: var(--clay);
 }
 
 .hand-help {
-  margin-top: 2px;
-  color: var(--slate);
-  font-size: 0.8125rem;
-  line-height: 1.35;
+  margin-top: 4px;
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+  line-height: 1.4;
 }
 
 .hand-bar > .text-button {
@@ -1042,15 +1275,11 @@ button.outfit-slot {
 
 /* Room at the bottom of the page, so the bar never covers the last buttons. */
 body:has(.hand-bar:not([hidden])) .shell-main {
-  padding-bottom: 190px;
+  padding-bottom: 200px;
 }
 
-@media (min-width: 520px) {
+@media (min-width: 480px) {
   .pieces {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .outfit-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }

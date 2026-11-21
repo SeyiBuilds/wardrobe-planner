@@ -117,7 +117,7 @@ The tests and a production build also run on GitHub for every push and pull requ
 
 ## Credits
 
-- Set in [Archivo](https://github.com/Omnibus-Type/Archivo) by Omnibus-Type, used under the SIL Open Font License. See `src/assets/fonts/OFL.txt`.
+- Headings set in [Instrument Serif](https://github.com/Instrument/instrument-serif) by Instrument, and text in [DM Mono](https://github.com/googlefonts/dm-mono) by Colophon Foundry, both under the SIL Open Font License. See `src/assets/fonts`.
 - Face detection and hand gestures by [MediaPipe](https://github.com/google-ai-edge/mediapipe), with its BlazeFace and gesture recognizer models, under the Apache License 2.0.
 
 ## Licence

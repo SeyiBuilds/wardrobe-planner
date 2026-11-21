@@ -76,6 +76,12 @@ export function WardrobeScreen() {
   const counts = new Map<PieceType, number>();
   for (const piece of pieces ?? []) counts.set(piece.type, (counts.get(piece.type) ?? 0) + 1);
   const shown = (pieces ?? []).filter((piece) => filter === "all" || piece.type === filter);
+  // Catalogue numbers follow the order pieces were added, so a piece keeps its number.
+  const numbers = new Map(
+    [...(pieces ?? [])]
+      .sort((a, b) => a.created_at.localeCompare(b.created_at) || a.id.localeCompare(b.id))
+      .map((piece, index) => [piece.id, `No. ${String(index + 1).padStart(3, "0")}`]),
+  );
   const busy = wardrobe.adding !== null || wardrobe.unpacking;
 
   return (
@@ -201,6 +207,7 @@ export function WardrobeScreen() {
                   <span className="piece-photo">
                     {wardrobe.links[piece.photo_path] && <img src={wardrobe.links[piece.photo_path]} alt="" loading="lazy" />}
                   </span>
+                  <span className="piece-number">{numbers.get(piece.id)}</span>
                   <span className="piece-name">{piece.name || "Not read yet"}</span>
                   <span className={piece.reviewed ? "piece-state" : "piece-state is-pending"}>{pieceState(piece)}</span>
                 </Link>
