@@ -719,27 +719,22 @@ select {
   text-align: center;
 }
 
-/* The photos break past the paper's edges, like the reel's cut-outs. */
+/* Every piece the same size, two to a row. An odd last piece sits centred. */
 .ticket-photos {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
-  margin: 18px -30px 0;
+  gap: 8px;
+  margin-top: 18px;
 }
 
 .ticket-photos .thumb {
   width: 100%;
 }
 
-.ticket-photos.is-small {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin: 6px -8px 0;
-}
-
-/* A suit or native set fills the row on its own. */
-.ticket-photos > .thumb:only-child {
+.ticket-photos > .thumb:last-child:nth-child(odd) {
   grid-column: 1 / -1;
-  aspect-ratio: 4 / 3;
+  justify-self: center;
+  width: calc(50% - 4px);
 }
 
 .ticket-items {

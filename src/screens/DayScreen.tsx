@@ -11,8 +11,6 @@ import { addDays, dayName, parseDay, shortDate } from "../lib/week";
 
 type Direction = "next" | "previous";
 
-const MAIN_SLOTS = new Set<Slot>(["top", "trousers", "suit", "native_set"]);
-
 export function DayScreen() {
   const { day = "" } = useParams();
   const planning = usePlanning();
@@ -142,21 +140,11 @@ export function DayScreen() {
     if (await planning.swap(day, slot, id)) setChoosing(null);
   }
 
-  // Photos of the main pieces large, the extras smaller, then every piece as a numbered line.
+  // A photo of every piece, all the same size, then every slot as a numbered line.
   const shown = slotsToShow(outfit);
   const pieceIn = (slot: Slot) => (slots[slot] ? pieces.get(slots[slot]!) : undefined);
-  const main = shown.filter((slot) => MAIN_SLOTS.has(slot));
-  const extras = shown.filter((slot) => !MAIN_SLOTS.has(slot) && pieceIn(slot));
+  const dressedSlots = shown.filter((slot) => pieceIn(slot));
   const canGoBack = planning.canGoBack(day);
-
-  function photo(slot: Slot) {
-    const piece = pieceIn(slot);
-    return piece ? (
-      <Thumb key={slot} piece={piece} src={wardrobe.links[piece.photo_path]} alt="" />
-    ) : (
-      <span key={slot} className="thumb is-empty" />
-    );
-  }
 
   function slotItem(slot: Slot, index: number) {
     const piece = pieceIn(slot);
@@ -238,12 +226,12 @@ export function DayScreen() {
         <p className="placeholder-body">No outfit planned for this day.</p>
       ) : (
         <>
-          <div className="ticket-photos" aria-hidden="true">
-            {main.map(photo)}
-          </div>
-          {extras.length > 0 && (
-            <div className="ticket-photos is-small" aria-hidden="true">
-              {extras.map(photo)}
+          {dressedSlots.length > 0 && (
+            <div className="ticket-photos" aria-hidden="true">
+              {dressedSlots.map((slot) => {
+                const piece = pieceIn(slot)!;
+                return <Thumb key={slot} piece={piece} src={wardrobe.links[piece.photo_path]} alt="" />;
+              })}
             </div>
           )}
           <ol className="ticket-items">{shown.map(slotItem)}</ol>
