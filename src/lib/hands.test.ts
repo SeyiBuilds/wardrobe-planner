@@ -1,4 +1,15 @@
-import { cameraProblem, downloadEngine, frameFrom, HandError, withinTime } from "./hands";
+import {
+  cameraProblem,
+  downloadEngine,
+  FRAME_GAP,
+  frameFrom,
+  HandError,
+  recognizerOptions,
+  startRecognizer,
+  TRACKING_CONFIDENCE,
+  withinTime,
+  type Delegate,
+} from "./hands";
 
 // 21 hand points, all at one spot unless moved.
 function landmarks(x: number, y: number) {
@@ -104,6 +115,57 @@ describe("time limits", () => {
     const never = new Promise<string>(() => {});
 
     await expect(withinTime(never, 30, () => new HandError("setup"))).rejects.toMatchObject({ kind: "setup" });
+  });
+});
+
+describe("where hand tracking runs", () => {
+  it("uses the graphics chip when it starts", async () => {
+    const create = vi.fn(async (delegate: Delegate) => `reader on ${delegate}`);
+
+    await expect(startRecognizer(create)).resolves.toEqual({ reader: "reader on GPU", delegate: "GPU" });
+    expect(create).toHaveBeenCalledTimes(1);
+  });
+
+  it("falls back to the processor when the graphics chip fails", async () => {
+    const create = vi.fn(async (delegate: Delegate) => {
+      if (delegate === "GPU") throw new Error("no WebGL");
+      return "reader on CPU";
+    });
+
+    await expect(startRecognizer(create)).resolves.toEqual({ reader: "reader on CPU", delegate: "CPU" });
+  });
+
+  it("falls back when the graphics chip takes too long, and closes it if it turns up late", async () => {
+    let finishGpu: (reader: string) => void = () => {};
+    const create = (delegate: Delegate) =>
+      delegate === "GPU" ? new Promise<string>((resolve) => (finishGpu = resolve)) : Promise.resolve("reader on CPU");
+    const dispose = vi.fn();
+
+    await expect(startRecognizer(create, { gpuLimit: 20, dispose })).resolves.toEqual({
+      reader: "reader on CPU",
+      delegate: "CPU",
+    });
+    finishGpu("late GPU reader");
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(dispose).toHaveBeenCalledWith("late GPU reader");
+  });
+
+  it("reads more often on the graphics chip", () => {
+    expect(FRAME_GAP.GPU).toBeLessThan(FRAME_GAP.CPU);
+    expect(FRAME_GAP.CPU).toBe(66);
+  });
+});
+
+describe("tracking settings", () => {
+  it("only loosens following a hand, not finding one or checking it's still a hand", () => {
+    const options = recognizerOptions(new Uint8Array(1), "GPU");
+
+    expect(options.baseOptions.delegate).toBe("GPU");
+    expect(options.numHands).toBe(1);
+    expect(options.minTrackingConfidence).toBe(TRACKING_CONFIDENCE);
+    // Lowering these on 16 Nov made it lock onto things that weren't hands.
+    expect(options).not.toHaveProperty("minHandDetectionConfidence");
+    expect(options).not.toHaveProperty("minHandPresenceConfidence");
   });
 });
 

@@ -17,8 +17,22 @@ export const ENGINE_FILES = {
 const STALL_AFTER = 30_000;
 // How long the phone may take to get hand tracking running once it's downloaded.
 const SETUP_LIMIT = 60_000;
-// About 15 readings a second: smooth enough for swipes, easy on the battery.
-const FRAME_GAP = 66;
+// How long the graphics chip gets to start before the phone's processor is used instead.
+const GPU_START_LIMIT = 15_000;
+
+// Where MediaPipe does its work: the phone's graphics chip, or its processor.
+export type Delegate = "GPU" | "CPU";
+
+// Milliseconds between readings. The processor reads about 15 a second: smooth enough for
+// swipes, easy on the battery. The graphics chip is quicker, so it reads twice as often, and
+// the hand moves less between readings, which makes it easier to keep hold of.
+export const FRAME_GAP: Record<Delegate, number> = { CPU: 66, GPU: 33 };
+
+// MediaPipe finds a palm first, then follows that hand from reading to reading. A looser
+// match when following keeps hold of a hand through a quick swipe. Finding a hand and checking
+// it's still a hand keep MediaPipe's defaults: lowering those as well (16 Nov) made it lock onto
+// things that weren't hands.
+export const TRACKING_CONFIDENCE = 0.3;
 // How sure the model has to be that it's a thumbs up.
 const THUMB_SCORE = 0.6;
 // The wrist and the knuckles of the index, middle and little fingers: their middle is the palm.
@@ -189,18 +203,49 @@ export async function downloadEngine({
   }
 }
 
-let recognizer: Promise<GestureRecognizer> | null = null;
+export function recognizerOptions(model: Uint8Array, delegate: Delegate) {
+  return {
+    baseOptions: { modelAssetBuffer: model, delegate },
+    runningMode: "VIDEO" as const,
+    numHands: 1,
+    minTrackingConfidence: TRACKING_CONFIDENCE,
+  };
+}
 
-function createRecognizer(model: Uint8Array): Promise<GestureRecognizer> {
-  const loading = (async () => {
-    const { FilesetResolver, GestureRecognizer } = await import("@mediapipe/tasks-vision");
-    const fileset = await FilesetResolver.forVisionTasks(WASM_PATH);
-    return GestureRecognizer.createFromOptions(fileset, {
-      baseOptions: { modelAssetBuffer: model, delegate: "CPU" },
-      runningMode: "VIDEO",
-      numHands: 1,
-    });
-  })();
+// Starts on the graphics chip, or on the processor if the graphics chip fails or takes too
+// long. A graphics chip that turns up late is handed to `dispose`.
+export async function startRecognizer<R>(
+  create: (delegate: Delegate) => Promise<R>,
+  { gpuLimit = GPU_START_LIMIT, dispose }: { gpuLimit?: number; dispose?: (late: R) => void } = {},
+): Promise<{ reader: R; delegate: Delegate }> {
+  const gpu = Promise.resolve().then(() => create("GPU"));
+  try {
+    return { reader: await withinTime(gpu, gpuLimit, () => new HandError("setup")), delegate: "GPU" };
+  } catch {
+    gpu.then((late) => dispose?.(late), () => {});
+    return { reader: await create("CPU"), delegate: "CPU" };
+  }
+}
+
+type Engine = { reader: GestureRecognizer; delegate: Delegate };
+
+let recognizer: Promise<Engine> | null = null;
+// Kept after the first download, in case the graphics chip fails part-way and the processor
+// has to take over.
+let modelBytes: Uint8Array | null = null;
+
+async function loadRecognizer(model: Uint8Array, processorOnly: boolean): Promise<Engine> {
+  const { FilesetResolver, GestureRecognizer } = await import("@mediapipe/tasks-vision");
+  const fileset = await FilesetResolver.forVisionTasks(WASM_PATH);
+  // Each try gets its own copy of the model, in case a failed one has used it up.
+  const create = (delegate: Delegate) =>
+    GestureRecognizer.createFromOptions(fileset, recognizerOptions(model.slice(), delegate));
+  if (processorOnly) return { reader: await create("CPU"), delegate: "CPU" };
+  return startRecognizer(create, { dispose: (late) => late.close() });
+}
+
+function createRecognizer(model: Uint8Array, processorOnly = false): Promise<Engine> {
+  const loading = loadRecognizer(model, processorOnly);
   loading.catch(() => {
     if (recognizer === loading) recognizer = null;
   });
@@ -228,7 +273,7 @@ export const cameraSource: HandSource = async (video, { onFrame, onStep, signal 
   };
   signal.addEventListener("abort", stopStream, { once: true });
 
-  let reader: GestureRecognizer;
+  let current: Engine;
   try {
     if (signal.aborted) throw new DOMException("Hand control was turned off.", "AbortError");
     video.muted = true;
@@ -237,10 +282,11 @@ export const cameraSource: HandSource = async (video, { onFrame, onStep, signal 
     await video.play();
     if (engine) {
       const model = await engine;
+      modelBytes = model;
       recognizer ??= createRecognizer(model);
     }
     onStep({ step: "setup" });
-    reader = await withinTime(recognizer!, SETUP_LIMIT, () => new HandError("setup"));
+    current = await withinTime(recognizer!, SETUP_LIMIT, () => new HandError("setup"));
     if (signal.aborted) throw new DOMException("Hand control was turned off.", "AbortError");
   } catch (error) {
     stopStream();
@@ -248,16 +294,43 @@ export const cameraSource: HandSource = async (video, { onFrame, onStep, signal 
   } finally {
     signal.removeEventListener("abort", stopStream);
   }
+  // Not shown to the user; lets a check see which one is in use.
+  video.dataset.engine = current.delegate;
 
   let stopped = false;
+  let switching = false;
   let last = -Infinity;
   let handle = 0;
+
+  // The graphics chip failed part-way: carry on with the processor, for this time and the next.
+  const switchToProcessor = () => {
+    switching = true;
+    const broken = current.reader;
+    recognizer = createRecognizer(modelBytes!, true);
+    recognizer.then(
+      (next) => {
+        broken.close();
+        current = next;
+        video.dataset.engine = next.delegate;
+        switching = false;
+      },
+      () => {},
+    );
+  };
+
   const step = () => {
     if (stopped) return;
     const now = performance.now();
-    if (now - last >= FRAME_GAP && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+    if (!switching && now - last >= FRAME_GAP[current.delegate] && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
       last = now;
-      onFrame(frameFrom(reader.recognizeForVideo(video, now), now));
+      let reading: Reading | null = null;
+      try {
+        reading = current.reader.recognizeForVideo(video, now);
+      } catch (error) {
+        if (current.delegate !== "GPU" || !modelBytes) throw error;
+        switchToProcessor();
+      }
+      if (reading) onFrame(frameFrom(reading, now));
     }
     handle = requestAnimationFrame(step);
   };
