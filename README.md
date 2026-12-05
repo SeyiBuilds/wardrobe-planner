@@ -18,6 +18,7 @@ It's built for one person and a phone first, and also works on a laptop.
 - **Wardrobe:** photograph your clothes one at a time, or add a batch, a `.zip` or a whole folder. On the phone, faces are blurred and location details dropped before anything is uploaded. An AI model names each piece and labels its type, colour, formality, the occasions it suits and whether it's patterned. You check the labels and fix anything wrong.
 - **Planner:** it plans the week from your usual week (for example, corporate on weekdays, casual on Saturday, church on Sunday). The rules are plain code, not AI:
   - only clean pieces with wears left
+  - casual days are relaxed first: smart pieces only fill in, and formal ones are left out
   - no piece on two days in a row
   - one bold colour and one pattern at most
   - a top that stands out from the trousers

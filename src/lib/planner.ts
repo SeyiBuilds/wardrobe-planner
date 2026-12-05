@@ -69,6 +69,12 @@ const MAX_BASES = 30;
 // A matching set or a native set is made to go together, so it scores like a well-contrasted pair
 // instead of losing out for being one colour.
 const SET_SCORE = 6;
+// Casual days are relaxed first: formal pieces are left out, and each smart piece costs this much,
+// so it only fills in when the relaxed ones aren't free. Every cost is under a repeat's, and an
+// extra's is under the cost of leaving it off.
+const SMART_MAIN = 40;
+const SMART_SHOES = 20;
+const SMART_EXTRA = 10;
 
 type Info = {
   piece: PlannerPiece;
@@ -107,6 +113,19 @@ function isLabelled(piece: PlannerPiece) {
 
 function goodFor(info: Info, dayType: DayType) {
   return (info.piece.occasions as string[]).includes(dayType);
+}
+
+function tooFormal(info: Info, dayType: DayType) {
+  return dayType === "casual" && info.level === LEVEL.formal;
+}
+
+// Marked Good for this kind of day, and not too formal for it.
+function suits(info: Info, dayType: DayType) {
+  return goodFor(info, dayType) && !tooFormal(info, dayType);
+}
+
+function dressedUpCost(info: Info, dayType: DayType, cost: number) {
+  return dayType === "casual" && info.level === LEVEL.smart ? cost : 0;
 }
 
 function piecesOf(outfit: Outfit): Info[] {
@@ -377,15 +396,17 @@ function freeFor(ctx: Context, slot: Slot, day: string, dayType: DayType): Info[
   return ctx.infos.filter(
     (info) =>
       info.piece.type === SLOT_TYPE[slot] &&
-      goodFor(info, dayType) &&
+      suits(info, dayType) &&
       ctx.ledger.remaining(info.piece) > 0 &&
       !ctx.ledger.besideDay(info.piece.id, day),
   );
 }
 
 function emptyReason(ctx: Context, slot: Slot, day: string, dayType: DayType): string {
-  const marked = ctx.infos.filter((info) => info.piece.type === SLOT_TYPE[slot] && goodFor(info, dayType));
-  if (marked.length === 0) return `None of your ${NOUN[slot]} are marked Good for ${dayType}.`;
+  const good = ctx.infos.filter((info) => info.piece.type === SLOT_TYPE[slot] && goodFor(info, dayType));
+  if (good.length === 0) return `None of your ${NOUN[slot]} are marked Good for ${dayType}.`;
+  const marked = good.filter((info) => !tooFormal(info, dayType));
+  if (marked.length === 0) return `Your ${dayType} ${NOUN[slot]} are all formal, so they're left off.`;
   const free = marked.filter((info) => ctx.ledger.remaining(info.piece) > 0 && !ctx.ledger.besideDay(info.piece.id, day));
   if (free.length === 0) {
     return marked.every((info) => info.piece.wears_before_wash === null)
@@ -401,7 +422,10 @@ function bestAddition(ctx: Context, outfit: Outfit, slot: Slot, day: string, day
   for (const info of freeFor(ctx, slot, day, dayType)) {
     if (outfitProblem({ ...outfit, [slot]: info }, slot, tonalAllowed(ctx.style, dayType))) continue;
     const score =
-      ctx.ledger.freshness(info.piece.id, day) * weight - weight * ctx.ledger.timesPlanned(info.piece.id) + ctx.random();
+      ctx.ledger.freshness(info.piece.id, day) * weight -
+      weight * ctx.ledger.timesPlanned(info.piece.id) -
+      dressedUpCost(info, dayType, slot === "shoes" ? SMART_SHOES : SMART_EXTRA) +
+      ctx.random();
     if (!best || score > best.score) best = { info, score };
   }
   return best;
@@ -460,6 +484,7 @@ function baseScore(ctx: Context, outfit: Outfit, day: string, dayType: DayType, 
 
   const freshness = parts.reduce((sum, p) => sum + ctx.ledger.freshness(p.piece.id, day), 0) / parts.length;
   score += freshness * 12;
+  for (const p of parts) score -= dressedUpCost(p, dayType, SMART_MAIN);
 
   if (avoid.length > 0) {
     const slots = idsOf(outfit);
@@ -622,6 +647,7 @@ export function swapChoices({
 
   const clashFor = (info: Info): string | null => {
     if (!goodFor(info, dayType)) return `Not marked Good for ${dayType}`;
+    if (tooFormal(info, dayType)) return "Too formal for a casual day";
     if (ledger.usedOn(info.piece.id, addDays(day, -1))) return "Worn the day before";
     if (ledger.usedOn(info.piece.id, addDays(day, 1))) return "Planned for the next day";
     if (otherHalf) {

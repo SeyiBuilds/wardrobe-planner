@@ -77,6 +77,58 @@ function basicWardrobe() {
   ];
 }
 
+describe("casual days", () => {
+  const CASUAL_WEEKEND = week(["casual"]);
+  function mixed() {
+    return [
+      piece("top", WHITE, { id: "tee", formality: "relaxed" }),
+      piece("top", LIGHT_BLUE, { id: "shirt" }),
+      piece("top", WHITE, { id: "dress-shirt", formality: "formal" }),
+      piece("trousers", NAVY, { id: "cargo", formality: "relaxed" }),
+      piece("trousers", BLACK, { id: "chinos" }),
+      piece("shoes", WHITE, { id: "sneakers", formality: "relaxed" }),
+      piece("shoes", BROWN, { id: "loafers" }),
+      piece("shoes", BLACK, { id: "oxfords", formality: "formal" }),
+    ];
+  }
+
+  it("are dressed in relaxed pieces first", () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      expect(plan(CASUAL_WEEKEND, mixed(), [], seed)[0].slots).toMatchObject({ top: "tee", trousers: "cargo", shoes: "sneakers" });
+    }
+  });
+
+  it("use smart pieces when the relaxed ones are in the wash, and never formal ones", () => {
+    const pieces = mixed().map((p) => (["tee", "cargo", "sneakers"].includes(p.id) ? { ...p, in_wash: true } : p));
+
+    for (let seed = 1; seed <= 20; seed++) {
+      expect(plan(CASUAL_WEEKEND, pieces, [], seed)[0].slots).toMatchObject({ top: "shirt", trousers: "chinos", shoes: "loafers" });
+    }
+  });
+
+  it("say why a slot is empty when only formal pieces are marked casual", () => {
+    const pieces = mixed().filter((p) => p.type !== "shoes" || p.id === "oxfords");
+
+    const [day] = plan(CASUAL_WEEKEND, pieces);
+
+    expect(day.slots.shoes).toBeUndefined();
+    expect(day.notes).toContainEqual({ slot: "shoes", text: "Your casual shoes are all formal, so they're left off." });
+  });
+
+  it("still offer a formal piece as a swap, with the reason", () => {
+    const choices = swapChoices({ day: MONDAY, dayType: "casual", slots: {}, slot: "shoes", pieces: mixed(), outfits: [] });
+
+    expect(choices.find((c) => c.id === "oxfords")?.clash).toBe("Too formal for a casual day");
+  });
+
+  it("leave other kinds of day as they were", () => {
+    const pieces = mixed().filter((p) => p.formality === "formal" || p.type === "trousers");
+    const [day] = plan(week(["corporate"]), [...pieces, piece("shoes", BLACK, { id: "office", formality: "formal" })]);
+
+    expect(day.slots.top).toBe("dress-shirt");
+  });
+});
+
 describe("planDays", () => {
   it("dresses each day with a top, trousers and shoes", () => {
     const plans = plan(WEEKDAYS, basicWardrobe());
